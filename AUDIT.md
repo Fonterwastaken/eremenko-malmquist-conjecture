@@ -14,7 +14,7 @@
 | Puiseux specialization and exceptional poles | expanded in R16/R23; entire formal coordinate over finite cover explained; external review outstanding |
 | Symmetric cancellation | dimension proof, exact constructive cases and partial Lean source |
 | Local Python regression | R14 1386 cases, R15 1320 cases, R17 five constructive cases passed |
-| Lean compilation and axiom checks | R19 eight named theorems verified, run 49739234114; R22 extension awaiting its separate CI result |
+| Lean compilation and axiom checks | R19 eight named theorems verified, run 49739234114; R22: 15 named theorems verified, run 49740296090 |
 | Full conjecture in Lean | not formalized |
 | Independent specialist review | not completed |
 | Priority / original 1941 full-text comparison | not completed |
