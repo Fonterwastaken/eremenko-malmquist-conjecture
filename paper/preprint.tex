@@ -10,10 +10,10 @@
 \newcommand{\ord}{\operatorname{ord}}
 \newcommand{\OO}{\mathcal O}
 \title{A proposed proof of Eremenko's generalization of Malmquist's theorem}
-\date{16 December 2026 --- R35 review draft}
+\date{16 December 2026 --- R38 review draft}
 \begin{document}
 \begin{abstract}
-We present a candidate argument for the conjecture of Eremenko dated October 5, 2026, concerning one-variable differential function fields over a growth-restricted field of algebroid functions. The argument combines descent of regular differential structures, the order-one dichotomy in differentially closed fields, simultaneous ordered-cycle cancellation on a product of curves, and a two-radius logarithmic derivative estimate. We give elementary replacements for the normalization theorem for derivations, Riemann--Roch, and the differential-model-theoretic base descent, as well as a direct proof of the required weaker algebroid estimate. This is a research draft for verification: independent review and full formal verification have not been completed.
+We present a candidate argument for the conjecture of Eremenko dated October 5, 2026, concerning one-variable differential function fields over a growth-restricted field of algebroid functions. The argument combines descent of regular differential structures, the order-one dichotomy in differentially closed fields, a trace cancellation on a curve, and a two-radius logarithmic derivative estimate. We give elementary replacements for the normalization theorem for derivations, Riemann--Roch, and the differential-model-theoretic base descent, as well as a direct proof of the required weaker algebroid estimate. This is a research draft for verification: independent review and full formal verification have not been completed.
 \end{abstract}
 \maketitle
 
@@ -140,7 +140,7 @@ Declare $i\sim j$ if $\trdeg_S(C_iC_j)=1$. This is an equivalence relation, inva
 \]
 contradicting minimality. The equality follows from transitivity of $G$ on the classes and the equal class sizes. Thus the tuples are pairwise algebraically independent over $S$.
 
-Work in a monster model of $\mathrm{DCF}_0$ containing $K$. On an affine open where the differential structure is regular, its sharp points form a strongly minimal set of order one: all derivatives of the coordinates are rational functions of the coordinates, so quantifier elimination reduces conditions on the sharp set to algebraic conditions on the curve. The generic type is stationary over the algebraically closed differential field $S$. Hrushovski's order-one theorem, as stated in \cite{R07}, implies that this type is geometrically trivial or nonorthogonal to the constants.
+Work in a monster model of $\mathrm{DCF}_0$ containing $K$. On an affine open where the differential structure is regular, its sharp points form a strongly minimal set of order one: all derivatives of the coordinates are rational functions of the coordinates, so quantifier elimination reduces conditions on the sharp set to algebraic conditions on the curve. The generic type is stationary over the algebraically closed differential field $S$. Hrushovski's order-one theorem \cite{H95}, as stated in \cite{R07}, implies that this type is geometrically trivial or nonorthogonal to the constants.
 
 In the latter case, nonorthogonality supplies an algebraically closed common differential parameter field $F/S$ and a generic realization $p$ over $F$ interalgebraic over $F$ with a constant $c$ transcendental over $F$. Indeed the nonforking extensions of the strongly minimal types to $F$ have a dependent pair; algebraic closure in $\mathrm{DCF}_0$ is the field algebraic closure of the generated differential field. Then $F(p,c)/F(p)$ is finite and contains the Fuchsian field $F(c)$, with $Dc=0$. Finite descent followed by base descent contradicts the choice of $C$. Thus the type is geometrically trivial, and pairwise independence implies joint independence. In particular evaluation at $(p_1,\ldots,p_n)$ embeds $S(X^n)$ into $K$.
 
@@ -159,19 +159,33 @@ If a tuple specializes to $P$, then $t(q)$ has positive valuation. The completed
 \]
 Since $W$ is an invertible formal coordinate, there are exactly $e$ possible distinct germs through $P$, with $W=\zeta^i q^{1/e}$ for $i=0,\ldots,e-1$ and $\zeta$ a primitive $e$-th root of unity. The local monodromy acts transitively on them, so either no conjugate tuple hits $P$, or exactly one full cycle of $e$ distinct tuples does. No convergence of $W$ is assumed.
 
-\section{Simultaneous ordered-cycle cancellation}
-Choose a nonconstant $f\in S(X)$ whose only pole is $P$, of order $m>0$, by the single-pole lemma. For an integer $k_0\ge1$, write $d=k_0+1$ and consider the polynomial space in $n$ variables of degree at most $k_0$ in each variable. It has dimension $d^n$ and embeds into $S(X^n)$ by substituting $f$ in the respective factors, since the product of the dominant maps $X\to\mathbb P^1$ is dominant.
-
-Suppose $n\ge e$. For every ordered injection $\iota:\{0,\ldots,e-1\}\hookrightarrow\{1,\ldots,n\}$, substitute $W_{\iota(j)}=\zeta^j s$ in the indicated slots, leaving the other $n-e$ slots independent. The resulting Laurent expansion has lowest possible exponent $-emk_0$. Each negative coefficient is a polynomial of individual degree at most $k_0$ in the remaining $f$-values. Vanishing of all negative coefficients for this injection therefore imposes at most $emk_0 d^{n-e}$ scalar homogeneous linear conditions. There are $J=n(n-1)\cdots(n-e+1)$ ordered injections. Choose $d\ge Jem+2$; the dimension of their simultaneous kernel is at least
+\section{Trace cancellation}
+Let $g$ be the genus of $X$. Choose an integer $k_0>2g-2$ with $k_0+1-g-\lfloor k_0/e\rfloor>1$. Riemann--Roch gives
 \[
- d^n-Jemk_0d^{n-e}\ge d^n-Jem d^{n-1}
- \ge 2d^{n-1}>1.
+ V=L(k_0P),\qquad \dim_S V=k_0+1-g.
 \]
-We can thus choose a nonconstant polynomial $F$ satisfying every cancellation condition. If $n<e$, no conditions are required and any nonconstant polynomial in the given space suffices. Set $u=F(f(p_1),\ldots,f(p_n))$. Joint independence implies $u\notin S$.
+Write the Laurent expansion in the previously chosen formal coordinate as
+\[
+ f=\sum_{\nu\ge-k_0}a_\nu(f)W^\nu,\qquad f\in V.
+\]
+The coefficients $a_\nu$ are $S$-linear functionals. Require $a_{-e\ell}(f)=0$ for $1\le\ell\le\lfloor k_0/e\rfloor$. These are at most $\lfloor k_0/e\rfloor$ scalar conditions. Their simultaneous kernel has dimension strictly greater than one, contains the constants, and hence contains a nonconstant $f$. Its unique pole is $P$, of some order $m>0$.
 
-Add the finitely many coefficients of $F$ and the finite Laurent jets used in its cancellation to the small list of the preceding section. At a good germ, either no tuple specializes to $P$, or exactly one full polar cycle does. In the first case every factor is regular; in the second, one ordered injection realizes that cycle. Its cancellation identities eliminate all negative powers before the other, regular slots are substituted. Those slots may be ramified but their substituted expansions have nonnegative valuations. Thus $u$ has no pole above any nonexceptional value.
+This construction can also avoid Riemann--Roch: in the integral-basis argument of the single-pole lemma use $z=1/t$ for a uniformizer at $P$, so the ramification index at $P$ is one. The space of integral-basis combinations of $z$-degree at most $k$ regular at the other places over infinity has dimension at least $k+d-\sum_{Q\ne P}C_Q$ and polar order at $P$ at most $k+C_P$. It therefore satisfies the same strict dimension inequality after imposing at most $\lfloor(k+C_P)/e\rfloor$ trace conditions for sufficiently large $k$.
 
-Unlike the earlier symmetric-space construction, this version does not require $u$ to lie in $L=kS$. It suffices that $u\in K$, which holds for all the tuples and coefficients involved. The following growth estimates use normalized characteristics on a common finite cover and do not require Galois invariance of $u$. This removes the symmetric-power realization and cyclic-invariance steps from the proof.
+Put
+\[
+ u=\sum_{i=1}^{n} f(p_i)=\operatorname{Tr}_{LC/L}(f(p_1)).
+\]
+In particular $u\in L\subset K$. Joint independence implies $u\notin S$: the nonconstant $f$ defines a dominant map $X\to\mathbb P^1$, and its values on the $n$ factors are algebraically independent over $S$. A relation $\sum_i f(p_i)=a$ with $a\in S$ would be a nonzero polynomial relation in those values.
+
+At a good germ, the polar slots, if any, form a complete $e$-cycle. For a primitive $e$-th root $\zeta$ and $s^e=q$,
+\[
+ \sum_{j=0}^{e-1}f(\zeta^j s)
+ =\sum_{\nu\ge-k_0} a_\nu(f)s^\nu\sum_{j=0}^{e-1}\zeta^{j\nu}.
+\]
+The inner sum vanishes unless $e\mid\nu$, when it equals $e$. All negative coefficients in the surviving congruence class were set to zero. This identity remains true after specializing the small coefficients at the good germ; coefficients then belong to $\C[[q]]$, and substitution is legitimate for the finitely many negative powers and the convergent-in-the-formal-topology nonnegative part. All other slots are regular, even if they are ramified. Consequently $u$ has no pole above any nonexceptional base value. If $n<e$, no polar cycle can occur and the same argument applies without a cancellation condition.
+
+The trace construction replaces all symmetric-power or ordered-cycle tensor spaces by a single space of functions on $X$. It does not remove the need for the joint-independence argument in the general case.
 
 \section{Growth contradiction}
 The function $v=Df/f$ has a pole of order $e$ at $P$, with leading coefficient $-mb(0)$. Since $f$ has no other pole, $f$ is regular on the inverse image of the affine line under the finite map $v:X\to\mathbb P^1$. Thus it is integral over $S[v]$, giving a monic equation
@@ -192,7 +206,7 @@ For the exceptional pole estimate, let $f(p_l)$ have a pole of normalized Puiseu
  (a-i)\lambda\le-\ord_q B_i(v(p_l))
  \le \deg B_i+\sum_\alpha \ord_q^-(a_\alpha).
 \]
-Here $\ord^-=\max(0,-\ord)$, and the sum can include all nonzero coefficients. This gives a uniform bound on $\lambda$ by a constant and a finite sum of normalized small coefficient pole orders. Products and sums inherit a bound of the same form, including the coefficients of $F$. Averaging on a common finite cover, summing over exceptional values and integrating therefore gives
+Here $\ord^-=\max(0,-\ord)$, and the sum can include all nonzero coefficients. This gives a uniform bound on $\lambda$ by a constant and a finite sum of normalized small coefficient pole orders. The finite sum defining $u$ inherits a bound of the same form. Averaging on a common finite cover, summing over exceptional values and integrating therefore gives
 \[
  N(R_j(c),u)\le
  O(\overline N_{\rm exc}(R_j(c)))+
@@ -208,10 +222,10 @@ Extension of the coefficient field from $kB$ to $kS$ cannot increase the finite 
 \end{proof}
 
 \section*{Relation to previous work}
-Kecker's thesis \cite[Theorem 5.4]{K14} treats rational first-order equations with admissible algebroid solutions by methods involving branch combinations and Nevanlinna estimates. It leaves extension of the general 1941 theorem to admissible solutions for future work (p.~60). The proposed general argument here uses minimal conjugate degree, the order-one dichotomy and simultaneous cancellation on arbitrary curves. This is not a priority claim for the use of symmetric functions or growth arguments, and the complete 1941 text has not been reviewed.
+Kecker's thesis \cite[Theorem 5.4]{K14} treats rational first-order equations with admissible algebroid solutions by methods involving branch combinations and Nevanlinna estimates. It leaves extension of the general 1941 theorem to admissible solutions for future work (p.~60). The proposed general argument here uses minimal conjugate degree, the order-one dichotomy and a trace cancellation on arbitrary curves. This is not a priority claim for the use of symmetric functions or growth arguments, and the complete 1941 text has not been reviewed.
 
 \section*{Verification and disclosure}
-The repository contains expanded technical notes, exact finite cancellation examples and partial Lean code for arithmetic, linear algebra, real analysis, valuations and differential field algebra. The R22 core passed CI and its axiom audit; subsequent extensions and the separate ProjectVD bridge are checked by their own runs. The bridge concerns the ordinary meromorphic growth field, not the multivalued logarithmic derivative estimate. The present draft gives direct replacements for several classical dependencies but still uses Hrushovski's order-one dichotomy in the unrestricted case. The full analytic and model-theoretic proof has not been formalized. The argument was developed with AI assistance; final author attribution, independent expert review, and priority checks remain outstanding. This draft must not be represented as an independently verified solution. In particular a successful Lean run of the limited core cannot certify this theorem. No journal or preprint-server submission has been made.
+The repository contains expanded technical notes, exact finite cancellation examples and partial Lean code for arithmetic, linear algebra, real analysis, valuations and differential field algebra. The R22 core passed CI and its axiom audit; subsequent extensions and the separate ProjectVD bridge are checked by their own runs. The bridge concerns the ordinary meromorphic growth field, not the multivalued logarithmic derivative estimate. The present draft gives direct replacements for several classical dependencies and a one-variable trace cancellation, but still uses Hrushovski's order-one dichotomy in the unrestricted case. The full analytic and model-theoretic proof has not been formalized. The argument was developed with AI assistance; final author attribution, independent expert review, and priority checks remain outstanding. This draft must not be represented as an independently verified solution. In particular a successful Lean run of the limited core cannot certify this theorem. No journal or preprint-server submission has been made.
 
 \begin{thebibliography}{99}
 \bibitem{E26} A. Eremenko, \emph{A generalization of Malmquist's Theorem of 1941}, October 5, 2026, \url{https://www.math.purdue.edu/~eremenko/dvi/malm1.pdf}.
@@ -221,6 +235,7 @@ The repository contains expanded technical notes, exact finite cancellation exam
 \bibitem{M41} J. Malmquist, Sur les fonctions \`a un nombre fini de branches satisfaisant \`a une \'equation diff\'erentielle du premier ordre, Acta Math. 74 (1941), 175--196. doi:10.1007/BF02392253. (Full text not obtained for the present review.)
 \bibitem{V31} G. Valiron, Sur la d\'eriv\'ee des fonctions alg\'ebro\"ides, Bull. Soc. Math. France 59 (1931), 17--39, especially (20)--(21).
 \bibitem{S66} A. Seidenberg, Derivations and integral closure, Pacific J. Math. 16 (1966), 167--173.
+\bibitem{H95} E. Hrushovski, \emph{ODE's of order 1 and a generalization of a theorem of Jouanolou}, manuscript, 1995 (the order-one dichotomy as reported in \cite{R07}).
 \bibitem{R07} E. Rosen, \emph{Order 1 strongly minimal sets in differentially closed fields}, arXiv:math/0510233v2 (2007), introduction.
 \end{thebibliography}
 \end{document}
