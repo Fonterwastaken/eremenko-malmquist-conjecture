@@ -66,7 +66,7 @@ The external projects have substantive proof code, but our imported proofs and n
 - [R44 VD 49756655624](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49756655624): successful; actual minimal-coefficient membership theorems.
 - [R49 combined local algebra 49774092451](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49774092451): success, 14 printed axiom reports, standard axioms only.
 - [R51 PDF 49774634969](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49774634969): success.
-- [R52 core 49774741901](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49774741901): new core still in progress at last check; regression passed.
+- [R52 core 49774741901](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49774741901): both jobs passed; 38 named theorems with standard axioms only.
 - [R55 VD 49775205728](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49775205728): in progress after correcting R53's Gauss-product simp loop.
 - [R54 full integration experiment 49774986492](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49774986492): in progress, no compatibility claim.
 
