@@ -310,6 +310,44 @@ theorem gaussNorm_scaled_split_product {F : Type*} [Field F]
   rw [Polynomial.gaussNorm_mul hv (by norm_num : (0 : ℝ) < 1),
     Polynomial.gaussNorm_C, gaussNorm_split_product v hv]
 
+
+-- R57: the actual additive valuation of a global meromorphic
+-- function at a complex point. It is not a stipulated map.
+theorem complex_univ_preperfect : Preperfect (Set.univ : Set ℂ) :=
+  (isPreconnected_univ : IsPreconnected (Set.univ : Set ℂ)).preperfect_of_nontrivial
+    Set.nontrivial_univ
+
+noncomputable def meromorphicLocalValuation (a : ℂ) :
+    AddValuation MerField (WithTop ℤ) :=
+  AddValuation.of (fun f => MeromorphicOn.FunctionRing.orderAt f a)
+    (MeromorphicOn.FunctionRing.orderAt_zero complex_univ_preperfect (Set.mem_univ a))
+    (MeromorphicOn.FunctionRing.orderAt_one complex_univ_preperfect (Set.mem_univ a))
+    (MeromorphicOn.FunctionRing.min_orderAt_le_orderAt_add
+      complex_univ_preperfect (Set.mem_univ a))
+    (MeromorphicOn.FunctionRing.orderAt_mul complex_univ_preperfect (Set.mem_univ a))
+
+theorem meromorphicLocalValuation_finite (a : ℂ) (f : MerField) (hf : f ≠ 0) :
+    meromorphicLocalValuation a f ≠ ⊤ := by
+  change MeromorphicOn.FunctionRing.orderAt f a ≠ ⊤
+  exact MeromorphicOn.FunctionRing.orderAt_ne_top isPreconnected_univ
+    Set.nontrivial_univ hf (Set.mem_univ a)
+
+
+theorem meromorphicLocalValuation_representative (a : ℂ) (f : ℂ → ℂ)
+    (hf : Meromorphic f) :
+    meromorphicLocalValuation a hf.toFunctionRing = meromorphicOrderAt f a := by
+  change MeromorphicOn.FunctionRing.orderAt hf.toFunctionRing a = _
+  exact MeromorphicOn.FunctionRing.orderAt_coe complex_univ_preperfect
+    hf.meromorphicOn (Set.mem_univ a) rfl
+
+theorem meromorphicLocalValuation_logDeriv (a : ℂ) (f : ℂ → ℂ)
+    (hf : Meromorphic f) (hg : Meromorphic (logDeriv f))
+    (h₁ : meromorphicLocalValuation a hf.toFunctionRing ≠ 0)
+    (h₂ : meromorphicLocalValuation a hf.toFunctionRing ≠ ⊤) :
+    meromorphicLocalValuation a hg.toFunctionRing = -1 := by
+  rw [meromorphicLocalValuation_representative] at h₁ h₂ ⊢
+  exact meromorphicOrderAt_logDeriv_eq_neg_one h₁ h₂
+
 end
 
 end MalmquistVD
@@ -336,3 +374,8 @@ end MalmquistVD
 #print axioms MalmquistVD.gaussNorm_linear_factor
 #print axioms MalmquistVD.gaussNorm_split_product
 #print axioms MalmquistVD.gaussNorm_scaled_split_product
+
+#print axioms MalmquistVD.meromorphicLocalValuation
+#print axioms MalmquistVD.meromorphicLocalValuation_finite
+#print axioms MalmquistVD.meromorphicLocalValuation_representative
+#print axioms MalmquistVD.meromorphicLocalValuation_logDeriv
