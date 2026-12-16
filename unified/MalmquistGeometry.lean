@@ -139,6 +139,95 @@ theorem derivative_bound_div_unit
       _ = C := one_mul _
 
 
+
+-- R100: sharpen any finite derivative bound using residue
+-- subtraction and the strictly contracting uniformizer. No
+-- infinite Laurent-series derivation is used.
+theorem derivative_bound_sharpen
+    {E G : Type*} [Field E] [LinearOrderedCommGroupWithZero G]
+    (v : Valuation E G) (D : Derivation ℤ E E) (t : E) (C : G)
+    (ht : v t ≤ 1)
+    (hbound : ∀ x ∈ v.valuationSubring, v (D x) ≤ C)
+    (hdecomp : ∀ x ∈ v.valuationSubring,
+      ∃ c y : E, v (D c) ≤ 1 ∧ y ∈ v.valuationSubring ∧ x = c + t * y)
+    (hcontract : ∃ n : ℕ, v t ^ n * C ≤ max 1 (v (D t))) :
+    ∀ x ∈ v.valuationSubring, v (D x) ≤ max 1 (v (D t)) := by
+  let M := max 1 (v (D t))
+  have hM : 1 ≤ M := le_max_left _ _
+  have hDt : v (D t) ≤ M := le_max_right _ _
+  have hstep (A : G) (hA : ∀ x ∈ v.valuationSubring, v (D x) ≤ A) :
+      ∀ x ∈ v.valuationSubring, v (D x) ≤ max M (v t * A) := by
+    intro x hx
+    obtain ⟨c, y, hc, hy, he⟩ := hdecomp x hx
+    have hy' : v y ≤ 1 := hy
+    rw [he, map_add, Derivation.leibniz, smul_eq_mul, smul_eq_mul]
+    apply v.map_add_le
+    · exact hc.trans (hM.trans (le_max_left _ _))
+    · apply v.map_add_le
+      · rw [v.map_mul]
+        exact (mul_le_mul_of_nonneg_left (hA y hy) zero_le).trans (le_max_right _ _)
+      · rw [v.map_mul]
+        have h : v y * v (D t) ≤ 1 * M :=
+          mul_le_mul hy' hDt zero_le zero_le
+        exact (by simpa only [one_mul] using h : v y * v (D t) ≤ M).trans
+          (le_max_left _ _)
+  have hi : ∀ n : ℕ, ∀ x ∈ v.valuationSubring,
+      v (D x) ≤ max M (v t ^ n * C) := by
+    intro n
+    induction n with
+    | zero =>
+      intro x hx
+      exact (hbound x hx).trans (by simpa only [pow_zero, one_mul] using
+        (le_max_right M C))
+    | succ n ih =>
+      intro x hx
+      refine (hstep _ ih x hx).trans (max_le (le_max_left _ _) ?_)
+      by_cases h : M ≤ v t ^ n * C
+      · rw [max_eq_right h]
+        have he : v t * (v t ^ n * C) = v t ^ (n + 1) * C := by
+          rw [pow_succ]
+          ac_rfl
+        rw [he]
+        exact le_max_right _ _
+      · rw [max_eq_left (le_of_not_ge h)]
+        have hh : v t * M ≤ 1 * M := mul_le_mul_of_nonneg_right ht zero_le
+        exact (by simpa only [one_mul] using hh : v t * M ≤ M).trans (le_max_left _ _)
+  obtain ⟨n, hn⟩ := hcontract
+  intro x hx
+  exact (hi n x hx).trans (max_le le_rfl hn)
+
+-- Positive order at a polar point. The unit derivative bound is
+-- exactly the conclusion of derivative_bound_sharpen when v(Dt)>1.
+theorem polar_order_from_unit_bound
+    {E G : Type*} [Field E] [LinearOrderedCommGroupWithZero G]
+    (v : Valuation E G) (D : Derivation ℤ E E)
+    (t u : E) (m : ℕ) (hm : 0 < m) (ht0 : t ≠ 0)
+    (ht : v t < 1) (hDt : 1 < v (D t)) (hu : v u = 1)
+    (hDu : v (D u) ≤ v (D t)) (hnat : v (m : E) = 1) :
+    v (D (t^m * u)) = v t ^ (m - 1) * v (D t) := by
+  have hvt : 0 < v t := v.pos_iff.mpr ht0
+  have hDpos : 0 < v (D t) := zero_lt_one.trans hDt
+  have hpow : v t ^ m = v t ^ (m - 1) * v t := by
+    rw [← pow_succ]
+    congr 1
+    omega
+  have hsmall : v (t^m * D u) < v t ^ (m - 1) * v (D t) := by
+    rw [v.map_mul, map_pow]
+    calc
+      _ ≤ v t ^ m * v (D t) := mul_le_mul_of_nonneg_left hDu zero_le
+      _ < v t ^ (m - 1) * v (D t) := by
+        rw [hpow, mul_assoc]
+        have h := mul_lt_mul_of_pos_right ht hDpos
+        simpa only [one_mul] using mul_lt_mul_of_pos_left h (pow_pos hvt _)
+  have hlarge :
+      v (u * ((m : E) * (t ^ (m - 1) * D t))) =
+        v t ^ (m - 1) * v (D t) := by
+    simp only [v.map_mul, map_pow, hu, hnat, one_mul]
+  rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul,
+    Derivation.leibniz_pow, nsmul_eq_mul, smul_eq_mul]
+  rw [v.map_add_eq_of_lt_right (by rw [hlarge]; exact hsmall), hlarge]
+
+
 end
 end MalmquistGeometry
 
@@ -149,3 +238,6 @@ end MalmquistGeometry
 
 #print axioms MalmquistGeometry.derivative_bound_subring_closure
 #print axioms MalmquistGeometry.derivative_bound_div_unit
+
+#print axioms MalmquistGeometry.derivative_bound_sharpen
+#print axioms MalmquistGeometry.polar_order_from_unit_bound
