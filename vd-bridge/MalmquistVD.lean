@@ -585,6 +585,58 @@ theorem actualAlgebroidDerivation_unique
   rw [← ha, meromorphicDerivation_rep]
   exact hD f hf hf.deriv
 
+
+-- R85: actual stable valuation rings descend by comap. The one
+-- geometric hypothesis is exposed explicitly: extension of the places
+-- of H to J. No stability hypothesis on the smaller valuation ring.
+theorem valuationFuchsian_restrict_of_place_extension
+    {B E : Type*} [Field B] [Field E] [Algebra B E]
+    (D : E → E) {H J : IntermediateField B E} (hHJ : H ≤ J)
+    (hH : IsDifferentialSubfield D H) (hJ : IsValuationFuchsian D J)
+    (hExt : ∀ V : ValuationSubring H,
+      (∀ b : B, algebraMap B H b ∈ V) →
+      ∃ W : ValuationSubring J,
+        W.comap (IntermediateField.inclusion hHJ).toRingHom = V) :
+    IsValuationFuchsian D H := by
+  intro V hV x hx
+  obtain ⟨W, hW⟩ := hExt V hV
+  let i : H →ₐ[B] J := IntermediateField.inclusion hHJ
+  have hbase : ∀ b : B, algebraMap B J b ∈ W := by
+    intro b
+    have hb := hV b
+    rw [← hW] at hb
+    change i (algebraMap B H b) ∈ W at hb
+    rw [i.commutes] at hb
+    exact hb
+  have hxW : i x ∈ W := by
+    rw [← hW] at hx
+    exact hx
+  obtain ⟨y, hy, hyD⟩ := hJ W hbase (i x) hxW
+  let yH : H := ⟨D (x : E), hH (x : E) x.property⟩
+  refine ⟨yH, ?_, rfl⟩
+  rw [← hW]
+  change i yH ∈ W
+  have he : i yH = y := by
+    apply Subtype.ext
+    exact hyD.symm
+  rw [he]
+  exact hy
+
+-- The trivial valuation ring in the target already enforces that
+-- the putative Fuchsian subfield is a differential subfield.
+theorem valuationFuchsian_isDifferentialSubfield
+    {B E : Type*} [Field B] [Field E] [Algebra B E]
+    (D : E → E) (H : IntermediateField B E)
+    (h : IsValuationFuchsian D H) : IsDifferentialSubfield D H := by
+  intro x hx
+  let a : H := ⟨x, hx⟩
+  obtain ⟨y, _, hy⟩ := h (⊤ : ValuationSubring H)
+    (by intro b; simp) a (by simp)
+  change (y : E) = D x at hy
+  rw [← hy]
+  exact y.property
+
+
 end
 
 end MalmquistVD
@@ -635,3 +687,6 @@ end MalmquistVD
 
 #print axioms MalmquistVD.algebraicExtensionDerivation_unique
 #print axioms MalmquistVD.actualAlgebroidDerivation_unique
+
+#print axioms MalmquistVD.valuationFuchsian_restrict_of_place_extension
+#print axioms MalmquistVD.valuationFuchsian_isDifferentialSubfield
