@@ -1,0 +1,32 @@
+name: Build review manuscript
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'paper/preprint.tex'
+      - '.github/workflows/paper.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  manuscript:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile review draft
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: paper/preprint.tex
+      - name: Upload review PDF
+        uses: actions/upload-artifact@v4
+        with:
+          name: malmquist-review-draft
+          path: |
+            preprint.pdf
+            paper/preprint.pdf
+          if-no-files-found: error
