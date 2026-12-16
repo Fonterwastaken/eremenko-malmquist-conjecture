@@ -2,6 +2,9 @@ import VD.AlgebraicDependence.GrowthField
 import VD.LLD.LogDerivTwoRadius
 import Mathlib.FieldTheory.AlgebraicClosure
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import Mathlib.RingTheory.Valuation.ValuationSubring
+import Mathlib.RingTheory.AlgebraicIndependent.Basic
+import Mathlib.RingTheory.Derivation.Basic
 
 /-!
 Bridge to ProjectVD, pinned independently of the older Lean core.
@@ -83,6 +86,61 @@ theorem sequentialAlgebroidField_isAlgClosure (R : ℝ → ℕ → ℝ) (H : ℕ
   unfold sequentialAlgebroidField
   infer_instance
 
+
+/- R36: formal statement on the actual meromorphic/algebroid ambient
+   field. This is a definition of a proposition, NOT a proof.
+   The valuation-ring formulation is intended to agree with the
+   local-ring formulation for one-variable function fields; that
+   equivalence has not yet been formalized. -/
+
+def AdmissiblePhi (phi : ℝ → ℝ) : Prop :=
+  Continuous phi ∧ Monotone phi ∧ (∀ r ≥ 0, 0 < phi r) ∧
+    (fun r => phi (r + 1 / phi r)) =O[atTop] phi
+
+noncomputable def phiMeromorphicField (phi : ℝ → ℝ)
+    (hphi : (1 : ℝ → ℝ) =O[atTop] phi) :
+    IntermediateField ℂ MerField :=
+  MeromorphicOn.FunctionRing.growthField (isGrowthClass_isBigO le_rfl hphi)
+
+noncomputable def phiAlgebroidField (phi : ℝ → ℝ)
+    (hphi : (1 : ℝ → ℝ) =O[atTop] phi) :
+    IntermediateField (phiMeromorphicField phi hphi) AlgebroidField :=
+  algebraicClosure _ _
+
+def ExtendsMeromorphicDeriv (D : Derivation ℤ AlgebroidField AlgebroidField) : Prop :=
+  ∀ (f : ℂ → ℂ) (hf : Meromorphic f) (hdf : Meromorphic (deriv f)),
+    D (algebraMap MerField AlgebroidField hf.toFunctionRing) =
+      algebraMap MerField AlgebroidField hdf.toFunctionRing
+
+def IsDifferentialSubfield {B E : Type*} [Field B] [Field E] [Algebra B E]
+    (D : E → E) (A : IntermediateField B E) : Prop :=
+  ∀ x ∈ A, D x ∈ A
+
+def IsValuationFuchsian {B E : Type*} [Field B] [Field E] [Algebra B E]
+    (D : E → E) (H : IntermediateField B E) : Prop :=
+  ∀ V : ValuationSubring H,
+    (∀ b : B, algebraMap B H b ∈ V) →
+    ∀ x : H, x ∈ V → ∃ y : H, y ∈ V ∧ (y : E) = D (x : E)
+
+def IsOneVariableFunctionField {B E : Type*} [Field B] [Field E] [Algebra B E]
+    (A : IntermediateField B E) : Prop :=
+  Algebra.trdeg B A = 1 ∧
+    ∃ s : Finset E, IntermediateField.adjoin B (s : Set E) = A
+
+-- Stating this proposition is not proving it. The additional hphi
+-- follows from positivity and monotonicity of an admissible phi.
+-- D ranges over the genuine derivations extending complex differentiation.
+def EremenkoTarget : Prop :=
+  ∀ (phi : ℝ → ℝ), AdmissiblePhi phi →
+    ∀ (hphi : (1 : ℝ → ℝ) =O[atTop] phi)
+      (D : Derivation ℤ AlgebroidField AlgebroidField),
+    ExtendsMeromorphicDeriv D →
+    ∀ A : IntermediateField (phiAlgebroidField phi hphi) AlgebroidField,
+      IsOneVariableFunctionField A → IsDifferentialSubfield D A →
+      ∃ H : IntermediateField (phiAlgebroidField phi hphi) AlgebroidField,
+        H ≤ A ∧ Algebra.trdeg (phiAlgebroidField phi hphi) H = 1 ∧
+        IsValuationFuchsian D H
+
 end
 
 end MalmquistVD
@@ -95,3 +153,5 @@ end MalmquistVD
 #print axioms MeromorphicOn.FunctionRing.characteristic_le_sum_characteristic_of_monic_eq_zero
 
 #print axioms MalmquistVD.sequentialAlgebroidField_isAlgClosure
+
+#check MalmquistVD.EremenkoTarget
