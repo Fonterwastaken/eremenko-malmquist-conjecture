@@ -301,6 +301,87 @@ theorem no_polar_stable_ring
     rw [mul_one] at hm
     omega
 
+
+-- The local Laurent-series calculation underlying R25.
+-- The operator uses the actual Mathlib Laurent series and Hasse derivative.
+private theorem series_order_eq_of_coeff {F : Type*} [Field F]
+    (f : LaurentSeries F) (n : ℤ)
+    (hn : f.coeff n ≠ 0) (hb : ∀ i < n, f.coeff i = 0) :
+    f.order = n := by
+  apply le_antisymm (HahnSeries.order_le_of_coeff_ne_zero hn)
+  by_contra! h
+  exact (HahnSeries.coeff_order_ne_zero
+    (HahnSeries.ne_zero_of_coeff_ne_zero hn)) (hb _ h)
+
+theorem laurent_derivative_order {F : Type*} [Field F] [CharZero F]
+    (f : LaurentSeries F) (hf : f ≠ 0) (hm : f.order ≠ 0) :
+    LaurentSeries.derivative F f ≠ 0 ∧
+      (LaurentSeries.derivative F f).order = f.order - 1 := by
+  have hc : (LaurentSeries.derivative F f).coeff (f.order - 1) ≠ 0 := by
+    rw [LaurentSeries.derivative_apply, LaurentSeries.hasseDeriv_coeff,
+      Nat.cast_one, sub_add_cancel, Ring.choose_one_right, zsmul_eq_mul]
+    exact mul_ne_zero (Int.cast_ne_zero.mpr hm)
+      (HahnSeries.coeff_order_ne_zero hf)
+  refine ⟨HahnSeries.ne_zero_of_coeff_ne_zero hc,
+    series_order_eq_of_coeff _ _ hc ?_⟩
+  intro i hi
+  have hi' : i + 1 < f.order := by omega
+  simp [LaurentSeries.derivative_apply, LaurentSeries.hasseDeriv_coeff,
+    HahnSeries.coeff_eq_zero_of_lt_order hi']
+
+noncomputable def polarOperator {F : Type*} [Field F]
+    (D : F →+ F) (a f : LaurentSeries F) : LaurentSeries F :=
+  f.map D + a * LaurentSeries.derivative F f
+
+theorem polar_laurent_order {F : Type*} [Field F] [CharZero F]
+    (D : F →+ F) (a f : LaurentSeries F) (e : ℤ)
+    (he : 0 < e) (ha : a ≠ 0) (haord : a.order = 1 - e)
+    (hf : f ≠ 0) (hm : f.order ≠ 0) :
+    polarOperator D a f ≠ 0 ∧
+      (polarOperator D a f).order = f.order - e := by
+  obtain ⟨hd0, hdo⟩ := laurent_derivative_order f hf hm
+  let p : LaurentSeries F := a * LaurentSeries.derivative F f
+  have hp0 : p ≠ 0 := mul_ne_zero ha hd0
+  have hpo : p.order = f.order - e := by
+    dsimp [p]
+    rw [HahnSeries.order_mul_of_nonzero
+      (mul_ne_zero (HahnSeries.leadingCoeff_ne_iff.mpr ha)
+        (HahnSeries.leadingCoeff_ne_iff.mpr hd0)), haord, hdo]
+    omega
+  have hm' : f.order - e < f.order := by omega
+  have hcz : (f.map D).coeff (f.order - e) = 0 := by
+    simp [HahnSeries.map, HahnSeries.coeff_eq_zero_of_lt_order hm']
+  have hc : (polarOperator D a f).coeff (f.order - e) ≠ 0 := by
+    change (f.map D + p).coeff (f.order - e) ≠ 0
+    rw [HahnSeries.coeff_add, hcz, zero_add, ← hpo]
+    exact HahnSeries.coeff_order_ne_zero hp0
+  refine ⟨HahnSeries.ne_zero_of_coeff_ne_zero hc,
+    series_order_eq_of_coeff _ _ hc ?_⟩
+  intro i hi
+  have hif : i < f.order := by omega
+  have hip : i < p.order := by omega
+  change (f.map D + p).coeff i = 0
+  rw [HahnSeries.coeff_add, HahnSeries.coeff_eq_zero_of_lt_order hip]
+  simp [HahnSeries.map, HahnSeries.coeff_eq_zero_of_lt_order hif]
+
+-- A concrete Laurent-series version of the stable-ring obstruction:
+-- unlike no_polar_stable_ring it derives the order drop from the series.
+theorem no_polar_laurent_subring {F : Type*} [Field F] [CharZero F]
+    (R : Subring (LaurentSeries F)) (D : F →+ F) (a : LaurentSeries F)
+    (e : ℤ) (he : 2 ≤ e) (ha : a ≠ 0) (haord : a.order = 1 - e)
+    (hstable : ∀ f ∈ R, polarOperator D a f ∈ R)
+    (hnonneg : ∀ f ∈ R, f ≠ 0 → 0 ≤ f.order)
+    (x y : LaurentSeries F) (hx : x ∈ R) (hy : y ∈ R)
+    (hx0 : x ≠ 0) (hy0 : y ≠ 0) (hdiff : x.order - y.order = 1) :
+    False := by
+  apply no_polar_stable_ring R (polarOperator D a) HahnSeries.order e he
+    hstable hnonneg _ x y hx hy hx0 hy0 hdiff
+  intro f hf hf0 hnd
+  have hm : f.order ≠ 0 := by
+    intro hz
+    exact hnd (hz.symm ▸ dvd_zero e)
+  exact polar_laurent_order D a f e (by omega) ha haord hf0 hm
+
 end MalmquistCore
 
 #print axioms MalmquistCore.monic_pole_bound
@@ -325,3 +406,7 @@ end MalmquistCore
 
 #print axioms MalmquistCore.stable_ring_orders_divisible
 #print axioms MalmquistCore.no_polar_stable_ring
+
+#print axioms MalmquistCore.laurent_derivative_order
+#print axioms MalmquistCore.polar_laurent_order
+#print axioms MalmquistCore.no_polar_laurent_subring
