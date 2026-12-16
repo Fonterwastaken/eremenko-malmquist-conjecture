@@ -390,6 +390,24 @@ theorem meromorphicDerivative_mul (a b : MerField) :
   rw [deriv_mul hz.differentiableAt hw.differentiableAt]
   ring
 
+
+-- Package the proven operations as a genuine Mathlib derivation.
+noncomputable def meromorphicDerivation : Derivation ℤ MerField MerField :=
+  Derivation.mk'
+    ({ toFun := meromorphicDerivative
+       map_zero' := by
+         have h := meromorphicDerivative_add (0 : MerField) 0
+         simp only [zero_add] at h
+         exact (add_eq_left.mp h.symm)
+       map_add' := meromorphicDerivative_add } : MerField →+ MerField).toIntLinearMap
+    (by
+      intro a b
+      exact meromorphicDerivative_mul a b)
+
+theorem meromorphicDerivation_rep (f : ℂ → ℂ) (hf : Meromorphic f) :
+    meromorphicDerivation hf.toFunctionRing = hf.deriv.toFunctionRing :=
+  meromorphicDerivative_rep f hf
+
 end
 
 end MalmquistVD
@@ -425,3 +443,6 @@ end MalmquistVD
 #print axioms MalmquistVD.meromorphicDerivative_rep
 #print axioms MalmquistVD.meromorphicDerivative_add
 #print axioms MalmquistVD.meromorphicDerivative_mul
+
+#print axioms MalmquistVD.meromorphicDerivation
+#print axioms MalmquistVD.meromorphicDerivation_rep
