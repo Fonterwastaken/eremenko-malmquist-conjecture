@@ -175,6 +175,47 @@ theorem invariant_family_support {F I : Type*} [Field F]
   by_contra hn
   exact hi (invariant_coefficient_zero (a i) (char i) (hinv i) hn)
 
+
+-- Transfer the initial large ratio to a good radius using exactly
+-- the one-step growth restriction on phi.
+theorem good_radius_transfer (T phi : ℝ → ℝ) (s C : ℝ)
+    (hT : Continuous T) (hpos : ∀ t ≥ s, 0 < T t)
+    (hmonoT : Monotone T) (hmonoPhi : Monotone phi)
+    (hphi : 0 < phi s)
+    (hlarge : 2 * phi s ≤ T s)
+    (hgrowth : phi (s + 1 / phi s) ≤ C * phi s) :
+    ∃ r ∈ Set.Icc s (s + 2 / T s),
+      T s ≤ T r ∧ phi r ≤ C * phi s ∧
+        T (r + 1 / T r) ≤ 2 * T r := by
+  obtain ⟨r, hr, hgood⟩ := good_radius T hT s hpos
+  have hstep : 2 / T s ≤ 1 / phi s := by
+    apply (div_le_div_iff₀ (hpos s le_rfl) hphi).2
+    simpa using hlarge
+  have hle : r ≤ s + 1 / phi s := hr.2.trans (add_le_add_left hstep s)
+  exact ⟨r, hr, hmonoT hr.1, (hmonoPhi hle).trans hgrowth, hgood⟩
+
+open scoped BigOperators
+
+-- A genuine valuation lemma: a leading monic term in a polynomial
+-- equation must have a competing term of at least its valuation.
+-- Valuation here uses Mathlib's multiplicative convention (large =
+-- larger pole), not the additive order convention in the paper.
+theorem monic_competing_term {R G : Type*} [Ring R]
+    [LinearOrderedCommMonoidWithZero G] (v : Valuation R G)
+    (a : ℕ → R) (x : R) (n : ℕ)
+    (hx : v (x ^ n) ≠ 0)
+    (hpoly : x ^ n + ∑ i ∈ Finset.range n, a i * x ^ i = 0) :
+    ∃ i < n, v (x ^ n) ≤ v (a i * x ^ i) := by
+  classical
+  by_contra hn
+  have hlt : v (∑ i ∈ Finset.range n, a i * x ^ i) < v (x ^ n) := by
+    apply v.map_sum_lt hx
+    intro i hi
+    exact lt_of_not_ge (fun h => hn ⟨i, Finset.mem_range.mp hi, h⟩)
+  have heq := v.map_add_eq_of_lt_left hlt
+  rw [hpoly, v.map_zero] at heq
+  exact hx heq.symm
+
 end MalmquistCore
 
 #print axioms MalmquistCore.monic_pole_bound
@@ -190,3 +231,6 @@ end MalmquistCore
 #print axioms MalmquistCore.good_radius
 #print axioms MalmquistCore.invariant_coefficient_zero
 #print axioms MalmquistCore.invariant_family_support
+
+#print axioms MalmquistCore.good_radius_transfer
+#print axioms MalmquistCore.monic_competing_term
