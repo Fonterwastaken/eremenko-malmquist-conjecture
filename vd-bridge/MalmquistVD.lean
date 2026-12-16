@@ -837,6 +837,53 @@ theorem seqSmall_meromorphic_deriv
   exact h
 
 
+
+-- R93: transfer sequential differential stability from ordinary
+-- meromorphic representatives to the actual quotient field. The zero
+-- element is treated separately and the nonzero case uses finite order
+-- at every point; no pointwise equality at poles is assumed.
+open scoped Real in
+theorem sequentialMeromorphicField_deriv_stable
+    (R : ℝ → ℕ → ℝ) (H : ℕ → ℝ)
+    (hR : ∀ c ∈ Set.Ico (0 : ℝ) 1, Tendsto (R c) atTop atTop)
+    (hH : Tendsto H atTop atTop)
+    (hord : ∀ c ∈ Set.Ico (0 : ℝ) 1, ∀ c' ∈ Set.Ico (0 : ℝ) 1,
+      c < c' → ∀ᶠ j in atTop, R c j < R c' j)
+    (hlogR : SeqSmall R H Real.log)
+    (hgap : ∀ c ∈ Set.Ico (0 : ℝ) 1, ∀ c' ∈ Set.Ico (0 : ℝ) 1,
+      c < c' → (fun j => log⁺ (R c' j - R c j)⁻¹) =o[atTop] H) :
+    IsDifferentialSubfield meromorphicDerivation
+      (sequentialMeromorphicField R H hR hH) := by
+  intro a ha
+  by_cases hz : a = 0
+  · rw [hz, map_zero]
+    exact (sequentialMeromorphicField R H hR hH).zero_mem
+  let f := MeromorphicOn.FunctionRing.out a
+  have hf : Meromorphic f := MeromorphicOn.FunctionRing.meromorphic_out a
+  have he : hf.toFunctionRing = a := by
+    apply Subtype.ext
+    exact MeromorphicOn.FunctionRing.coe_out a
+  have hnz : ∀ z, meromorphicOrderAt f z ≠ ⊤ := by
+    intro z
+    rw [← meromorphicLocalValuation_representative z f hf, he]
+    exact meromorphicLocalValuation_finite z a hz
+  have hs : SeqSmall R H (ValueDistribution.characteristic f ⊤) := by
+    intro c hc
+    have hh := (mem_sequentialMeromorphicField_iff R H hR hH a).mp ha c hc
+    apply hh.congr' ?_ (EventuallyEq.rfl)
+    filter_upwards [(hR c hc).eventually (eventually_ge_atTop (1 : ℝ))] with j hj
+    rw [← he, MeromorphicOn.FunctionRing.characteristic_toFunctionRing hf
+      (by linarith : R c j ≠ 0)]
+  have hd := seqSmall_meromorphic_deriv R H hR hH hord hlogR hgap f hf hnz hs
+  rw [← he, meromorphicDerivation_rep f hf]
+  apply (mem_sequentialMeromorphicField_iff R H hR hH _).mpr
+  intro c hc
+  apply (hd c hc).congr' ?_ (EventuallyEq.rfl)
+  filter_upwards [(hR c hc).eventually (eventually_ge_atTop (1 : ℝ))] with j hj
+  rw [MeromorphicOn.FunctionRing.characteristic_toFunctionRing hf.deriv
+    (by linarith : R c j ≠ 0)]
+
+
 end
 
 end MalmquistVD
@@ -903,3 +950,5 @@ end MalmquistVD
 #print axioms MalmquistVD.meromorphic_characteristic_deriv_two_radius
 
 #print axioms MalmquistVD.seqSmall_meromorphic_deriv
+
+#print axioms MalmquistVD.sequentialMeromorphicField_deriv_stable
