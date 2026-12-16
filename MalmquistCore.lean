@@ -807,6 +807,182 @@ theorem derivation_stable_subring_sup {E : Type*} [Field E]
   · exact Subring.subset_closure (Set.mem_union_left _ (hR x hx))
   · exact Subring.subset_closure (Set.mem_union_right _ (hS x hx))
 
+
+-- R75: constructive expansion of a split local domain by successive
+-- residue extraction. The input describes a uniformizer generating
+-- the kernel of the residue map; actual places must supply this data.
+structure SplitLocalData (F R : Type*) [Field F] [CommRing R] where
+  constant : F →+* R
+  residue : R →+* F
+  retract : ∀ c : F, residue (constant c) = c
+  t : R
+  t_ne_zero : t ≠ 0
+  residue_t : residue t = 0
+  divide_residue_zero : ∀ a : R, residue a = 0 → ∃ b : R, a = t * b
+
+namespace SplitLocalData
+
+variable {F R : Type*} [Field F] [CommRing R] [IsDomain R]
+    (d : SplitLocalData F R)
+
+noncomputable def tail (a : R) : R :=
+  Classical.choose (d.divide_residue_zero (a - d.constant (d.residue a))
+    (by rw [map_sub, d.retract, sub_self]))
+
+theorem decompose (a : R) : a = d.constant (d.residue a) + d.t * d.tail a := by
+  have h := Classical.choose_spec (d.divide_residue_zero (a - d.constant (d.residue a))
+    (by rw [map_sub, d.retract, sub_self]))
+  change a - d.constant (d.residue a) = d.t * d.tail a at h
+  linear_combination h
+
+theorem tail_unique (a b : R)
+    (h : a = d.constant (d.residue a) + d.t * b) : d.tail a = b := by
+  apply mul_left_cancel₀ d.t_ne_zero
+  linear_combination h - d.decompose a
+
+theorem tail_constant (c : F) : d.tail (d.constant c) = 0 := by
+  apply d.tail_unique
+  rw [d.retract, mul_zero, add_zero]
+
+theorem tail_zero : d.tail (0 : R) = 0 := by
+  simpa only [map_zero] using d.tail_constant (0 : F)
+
+theorem tail_add (a b : R) : d.tail (a+b) = d.tail a + d.tail b := by
+  apply d.tail_unique
+  rw [map_add, map_add]
+  linear_combination d.decompose a + d.decompose b
+
+theorem tail_constant_mul (c : F) (a : R) :
+    d.tail (d.constant c * a) = d.constant c * d.tail a := by
+  apply d.tail_unique
+  rw [map_mul, d.retract, map_mul]
+  linear_combination d.constant c * d.decompose a
+
+theorem tail_mul (a b : R) :
+    d.tail (a*b) = d.constant (d.residue a) * d.tail b + d.tail a * b := by
+  apply d.tail_unique
+  rw [map_mul, map_mul]
+  linear_combination b * d.decompose a + d.constant (d.residue a) * d.decompose b
+
+noncomputable def digit : ℕ → R → F
+  | 0, a => d.residue a
+  | n+1, a => digit n (d.tail a)
+
+theorem digit_add (n : ℕ) (a b : R) :
+    d.digit n (a+b) = d.digit n a + d.digit n b := by
+  induction n generalizing a b with
+  | zero => exact map_add d.residue a b
+  | succ n ih =>
+    simp only [digit, d.tail_add]
+    exact ih _ _
+
+theorem digit_zero (n : ℕ) : d.digit n (0 : R) = 0 := by
+  induction n with
+  | zero => exact map_zero d.residue
+  | succ n ih => simpa only [digit, d.tail_zero] using ih
+
+theorem digit_constant_mul (n : ℕ) (c : F) (a : R) :
+    d.digit n (d.constant c * a) = c * d.digit n a := by
+  induction n generalizing a with
+  | zero => simp [digit, d.retract]
+  | succ n ih =>
+    simp only [digit, d.tail_constant_mul]
+    exact ih _
+
+noncomputable def expansion (a : R) : PowerSeries F :=
+  PowerSeries.mk (fun n => d.digit n a)
+
+@[simp] theorem expansion_coeff (a : R) (n : ℕ) :
+    PowerSeries.coeff F n (d.expansion a) = d.digit n a :=
+  PowerSeries.coeff_mk _ _
+
+theorem expansion_add (a b : R) : d.expansion (a+b) = d.expansion a+d.expansion b := by
+  ext n
+  rw [map_add, expansion_coeff, expansion_coeff, expansion_coeff]
+  exact d.digit_add n a b
+
+theorem expansion_constant (c : F) : d.expansion (d.constant c) = PowerSeries.C F c := by
+  ext n
+  cases n with
+  | zero => simp [expansion_coeff, digit, d.retract]
+  | succ n => simp [expansion_coeff, digit, d.tail_constant, d.digit_zero]
+
+theorem expansion_decompose (a : R) :
+    d.expansion a = PowerSeries.C F (d.residue a) + PowerSeries.X * d.expansion (d.tail a) := by
+  ext n
+  cases n with
+  | zero =>
+    rw [map_add, PowerSeries.coeff_zero_C, PowerSeries.coeff_zero_X_mul, add_zero, expansion_coeff]
+    rfl
+  | succ n =>
+    rw [map_add, PowerSeries.coeff_succ_C, zero_add, PowerSeries.coeff_succ_X_mul,
+      expansion_coeff, expansion_coeff]
+    rfl
+
+theorem expansion_constantCoeff (a : R) :
+    PowerSeries.constantCoeff F (d.expansion a) = d.residue a := by
+  rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, expansion_coeff]
+  rfl
+
+theorem expansion_mul (a b : R) : d.expansion (a*b) = d.expansion a * d.expansion b := by
+  ext n
+  induction n generalizing a b with
+  | zero =>
+    simp only [PowerSeries.coeff_zero_eq_constantCoeff_apply, map_mul, expansion_constantCoeff]
+  | succ n ih =>
+    rw [d.expansion_decompose a, add_mul, mul_assoc, map_add, PowerSeries.coeff_C_mul,
+      PowerSeries.coeff_succ_X_mul]
+    rw [← ih (d.tail a) b]
+    simp only [expansion_coeff, digit, d.tail_mul, d.digit_add, d.digit_constant_mul]
+
+noncomputable def expansionHom : R →+* PowerSeries F where
+  toFun := d.expansion
+  map_zero' := by simpa only [map_zero] using d.expansion_constant (0 : F)
+  map_one' := by simpa only [map_one] using d.expansion_constant (1 : F)
+  map_add' := d.expansion_add
+  map_mul' := d.expansion_mul
+
+theorem expansion_injective
+    (hsep : ∀ a : R, (∀ n : ℕ, ∃ b : R, a = d.t^n * b) → a = 0) :
+    Function.Injective d.expansionHom := by
+  have hdiv : ∀ n : ℕ, ∀ a : R, d.expansion a = 0 → ∃ b : R, a = d.t^n * b := by
+    intro n
+    induction n with
+    | zero =>
+      intro a _
+      exact ⟨a, by simp⟩
+    | succ n ih =>
+      intro a ha
+      have hr : d.residue a = 0 := by
+        have h := congrArg (PowerSeries.constantCoeff F) ha
+        simpa only [d.expansion_constantCoeff, map_zero] using h
+      have ht : d.expansion (d.tail a) = 0 := by
+        ext m
+        have h := congrArg (PowerSeries.coeff F (m+1)) ha
+        simpa only [expansion_coeff, digit, map_zero] using h
+      obtain ⟨b, hb⟩ := ih (d.tail a) ht
+      refine ⟨b, ?_⟩
+      calc
+        a = d.constant (d.residue a) + d.t * d.tail a := d.decompose a
+        _ = d.t^(n+1) * b := by rw [hr, map_zero, zero_add, hb, pow_succ]; ring
+  intro a b hab
+  have hz : d.expansion (a-b) = 0 := by
+    change d.expansionHom (a-b) = 0
+    rw [map_sub, hab, sub_self]
+  exact sub_eq_zero.mp (hsep (a-b) (fun n => hdiv n _ hz))
+
+-- Extend the constructed injective homomorphism to a genuine Laurent
+-- field homomorphism, using the universal property of fractions.
+noncomputable def laurentEmbedding
+    {K : Type*} [Field K] [Algebra R K] [IsFractionRing R K]
+    (hsep : ∀ a : R, (∀ n : ℕ, ∃ b : R, a = d.t^n * b) → a = 0) :
+    K →+* LaurentSeries F :=
+  IsFractionRing.lift (g := (algebraMap (PowerSeries F) (LaurentSeries F)).comp d.expansionHom)
+    ((FaithfulSMul.algebraMap_injective (PowerSeries F) (LaurentSeries F)).comp
+      (d.expansion_injective hsep))
+
+end SplitLocalData
+
 end MalmquistCore
 
 #print axioms MalmquistCore.monic_pole_bound
@@ -867,3 +1043,7 @@ end MalmquistCore
 
 #print axioms MalmquistCore.derivation_stable_subring_closure
 #print axioms MalmquistCore.derivation_stable_subring_sup
+
+#print axioms MalmquistCore.SplitLocalData.expansionHom
+#print axioms MalmquistCore.SplitLocalData.expansion_injective
+#print axioms MalmquistCore.SplitLocalData.laurentEmbedding
