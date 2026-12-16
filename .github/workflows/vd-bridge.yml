@@ -30,7 +30,7 @@ jobs:
         run: |
           lean --version
           lake exe cache get
-          lake build VD.AlgebraicDependence.GrowthField VD.LLD.LogDerivTwoRadius
+          lake build VD.AlgebraicDependence.GrowthField VD.LLD.LogDerivTwoRadius VD.SMT.ProximityEstimates VD.MathlibSubmitted.DivisorDeriv
       - name: Check real sequential growth field and imported theorems
         working-directory: projectvd
         run: |
