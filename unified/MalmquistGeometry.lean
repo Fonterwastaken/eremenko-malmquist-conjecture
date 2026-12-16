@@ -55,6 +55,7 @@ theorem exists_placeLaurentEmbedding (P : FunctionField.Place k K) :
     change (d.laurentEmbedding hsep
       (algebraMap P.toValuationSubring K ⟨x,hx⟩)).coeff i = 0
     rw [d.laurentEmbedding_on_ring hsep]
+    change ((d.expansion (⟨x,hx⟩ : P.toValuationSubring) : PowerSeries k) : LaurentSeries k).coeff i = 0
     rw [PowerSeries.coeff_coe, if_pos hi]
 
 
