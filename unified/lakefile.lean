@@ -9,7 +9,7 @@ require VD from git
 require «lean-pool» from git
   "https://github.com/LeanPool/lean-pool.git" @ "2a841d4689dc29eaf48e9387c22d2f1cdadf2af1"
 
--- Root pin selected to match the verified combined LeanPool build.
--- ProjectVD's last compatible 4.36 release supplies both needed modules.
+-- Root pin selected to match the actual Mathlib manifest of ProjectVD 4.36.
+-- The earlier LeanPool Mathlib pin lacked two ProjectVD lemmas.
 require mathlib from git
-  "https://github.com/leanprover-community/mathlib4.git" @ "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+  "https://github.com/leanprover-community/mathlib4.git" @ "82c5177d47b4a5caa92b86edfeb714d9bd940e80"
