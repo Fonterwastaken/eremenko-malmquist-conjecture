@@ -513,6 +513,54 @@ theorem trace_cancellation_kernel {F V : Type*} [Field F]
   have hdiv : k/e ≤ k/2 := Nat.div_le_div_left he
   omega
 
+
+-- R39: the actual Vandermonde system that separates the leading jets.
+theorem vandermonde_moments_zero {F : Type*} [Field F]
+    {n : ℕ} (a c : Fin n → F) (ha : Function.Injective a)
+    (h : ∀ j : Fin n, ∑ i : Fin n, c i * a i ^ (j : ℕ) = 0) :
+    c = 0 := by
+  have hd : (Matrix.vandermonde a).det ≠ 0 :=
+    Matrix.det_vandermonde_ne_zero_iff.mpr ha
+  have hu : IsUnit (Matrix.vandermonde a) :=
+    (Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr hd)
+  apply (Matrix.vecMul_injective_iff_isUnit.mpr hu)
+  funext j
+  simp [Matrix.vecMul, Matrix.dotProduct, Matrix.vandermonde_apply, h j]
+
+-- A relation between actual polynomial powers of distinct linear forms
+-- has zero coefficients once the degree is large enough.
+theorem affine_power_relation_zero {F : Type*} [Field F] [CharZero F]
+    {n d : ℕ} (a c : Fin n → F) (ha : Function.Injective a)
+    (hdeg : n ≤ d + 1)
+    (h : (∑ i : Fin n, Polynomial.C (c i) *
+      (Polynomial.X + Polynomial.C (a i)) ^ d : Polynomial F) = 0) :
+    c = 0 := by
+  apply vandermonde_moments_zero a c ha
+  intro j
+  have hj : (j : ℕ) ≤ d := by omega
+  have hc := congrArg (fun p : Polynomial F => p.coeff (d - (j : ℕ))) h
+  simp only [Polynomial.finset_sum_coeff, Polynomial.coeff_C_mul,
+    Polynomial.coeff_X_add_C_pow, Polynomial.coeff_zero] at hc
+  have hsub : d - (d - (j : ℕ)) = (j : ℕ) := by omega
+  simp only [hsub, ← mul_assoc, ← Finset.sum_mul] at hc
+  have hchoose : (d.choose (d - (j : ℕ)) : F) ≠ 0 := by
+    exact_mod_cast (Nat.ne_of_gt (Nat.choose_pos (by omega : d - (j : ℕ) ≤ d)))
+  exact (mul_eq_zero.mp hc).resolve_right hchoose
+
+-- The extra b constraints are the vanishing jets at the selected
+-- ordinary points. This verifies the actual finite-dimensional
+-- rank-nullity step of R39, not existence of those points or RR.
+theorem trace_jet_kernel {F V : Type*} [Field F]
+    [AddCommGroup V] [Module F V] [FiniteDimensional F V]
+    (k e g b : ℕ) (he : 2 ≤ e) (hk : 2*(g+b) + 2 ≤ k)
+    (hdim : Module.finrank F V = k + 1 - g)
+    (L : V →ₗ[F] (Fin (k/e+b) → F)) :
+    1 < Module.finrank F (LinearMap.ker L) := by
+  apply cancellation_kernel_dimension
+  rw [Module.finrank_fin_fun, hdim]
+  have hdiv : k/e ≤ k/2 := Nat.div_le_div_left he
+  omega
+
 end MalmquistCore
 
 #print axioms MalmquistCore.monic_pole_bound
@@ -552,3 +600,7 @@ end MalmquistCore
 #print axioms MalmquistCore.cyclic_geometric_sum_zero
 #print axioms MalmquistCore.primitive_root_trace_coeff_zero
 #print axioms MalmquistCore.trace_cancellation_kernel
+
+#print axioms MalmquistCore.vandermonde_moments_zero
+#print axioms MalmquistCore.affine_power_relation_zero
+#print axioms MalmquistCore.trace_jet_kernel
