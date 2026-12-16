@@ -816,7 +816,7 @@ theorem seqSmall_meromorphic_deriv
     refine (IsBigO.of_bound 1 ?_).trans_isLittleO (hs c' hc')
     apply Eventually.of_forall
     intro j
-    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (Real.posLog_nonneg _), one_mul]
+    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg Real.posLog_nonneg, one_mul]
     exact Real.posLog_le_abs _
   have hone : (fun _ : ℕ => (1 : ℝ)) =o[atTop] H :=
     (seqSmall_isGrowthClass R H hR hH).const 1 c hc
