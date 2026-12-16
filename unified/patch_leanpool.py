@@ -17,6 +17,18 @@ patches = {
         ("rw [ramificationIdx'_eq_ramificationIdx p q.1 hp0]",
          "rw [ramificationIdx'_eq_ramificationIdx p q.val hp0]"),
     ],
+    "LeanPool/RiemannRochFunctionFields/Genus/Polar.lean": [
+        ("fun a => ⟨a.1, hsub a.1 a.2⟩", "fun a => ⟨a.val, hsub a.val a.property⟩"),
+    ],
+    "LeanPool/RiemannRochFunctionFields/CoordinateFree/AdeleSpace.lean": [
+        ("a.1 (chartToPlace k K w)", "a.val (chartToPlace k K w)"),
+        ("a.1 ((chartToPlace k K).symm v)", "a.val ((chartToPlace k K).symm v)"),
+        ("congrArg a.1", "congrArg a.val"),
+        ("(adeleEquivChart k K a).1 w", "(adeleEquivChart k K a).val w"),
+        ("((adeleEquivChart k K).symm a).1 v", "((adeleEquivChart k K).symm a).val v"),
+        ("a.1 v", "a.val v"),
+        ("b.1 v", "b.val v"),
+    ],
     "LeanPool/RiemannRochFunctionFields/Place.lean": [
         ("zero_lt_iff.mpr hmap_ne", "pos_iff_ne_zero.mpr hmap_ne"),
     ],
@@ -25,7 +37,7 @@ for filename, edits in patches.items():
     path = root / filename
     source = path.read_text()
     for before, after in edits:
-        assert source.count(before) == 1, (filename, before)
+        assert source.count(before) >= 1, (filename, before)
         source = source.replace(before, after)
     path.write_text(source)
     print("Migrated", filename)
