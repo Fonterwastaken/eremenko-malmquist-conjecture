@@ -136,3 +136,10 @@ The full conjecture has not been proved in Lean. No first-priority or verified-b
 - R92 now distinguishes auxiliary verification from the independent exact theorem release check. R93–R96 submit actual meromorphic and algebroid differential-field closure and the scaled-radius error estimates. R95 adds a classical reduction from an arbitrary transcendence-degree-one differential field to a finitely generated differential subfield.
 - [R96 release checkpoint and remaining obligations](paper/R96-release-checkpoint.md). [Latest VD](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49897235309), [unified CI](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49897235519), [R95 manuscript](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49897116911) must be checked before declaring these new results verified.
 - No exact final proof, independent review or verified breakthrough announcement yet.
+
+## R103 checkpoint (16 December 2026)
+
+- [R96 VD](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49897235309) and [R97 unified](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49905223258) passed including the combined core axiom audit. The exact final gate still reports NO-GO.
+- R98–R103 add actual intrinsic place embeddings, coherent RR jets, finite local derivative-bound lemmas and the stable local subring generating the Fuchsian compositum. The first R98 geometry build failed at an explicit coercion, corrected in R102. The latest geometry build [49907470491](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49907470491) remains to be verified.
+- [R100 manuscript](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49906888027) PDF compiled; it replaces infinite Laurent differentiation with a finite local derivative bound. [Detailed R103 checkpoint](paper/R103-geometric-integration-checkpoint.md).
+- The exact final proof source, source-equivalence audit, independent review and publication remain open. No certified breakthrough is asserted.
