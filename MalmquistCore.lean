@@ -429,6 +429,44 @@ theorem integral_of_minpoly_coeff_lift
   refine ⟨p, hmon, ?_⟩
   rw [← Polynomial.aeval_map_algebraMap F x p, hp, minpoly.aeval]
 
+
+-- R35: exact dimension gap for the full, nonsymmetric polynomial space.
+-- J is the number of ordered cycle placements, m the pole order.
+theorem ordered_cycle_dimension_gap (d n e J m : ℕ)
+    (he : 2 ≤ e) (hen : e ≤ n) (hd : J * e * m + 2 ≤ d) :
+    J * e * m * (d - 1) * d^(n-e) + 1 < d^n := by
+  have hdpos : 0 < d := by omega
+  have hexp : n-e+1 ≤ n-1 := by omega
+  have hpow : d^(n-e+1) ≤ d^(n-1) :=
+    Nat.pow_le_pow_right hdpos hexp
+  have hc : J*e*m*(d-1)*d^(n-e) ≤ J*e*m*d^(n-1) := by
+    calc
+      _ ≤ J*e*m*d*d^(n-e) := by
+        exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (Nat.sub_le d 1))
+      _ = J*e*m*d^(n-e+1) := by rw [pow_succ]; ac_rfl
+      _ ≤ _ := Nat.mul_le_mul_left _ hpow
+  have hu : (J*e*m+2)*d^(n-1) ≤ d^n := by
+    calc
+      _ ≤ d*d^(n-1) := Nat.mul_le_mul_right _ hd
+      _ = d^(n-1+1) := by rw [pow_succ]; ac_rfl
+      _ = _ := by congr 1 <;> omega
+  rw [Nat.add_mul] at hu
+  have hw : 0 < d^(n-1) := pow_pos hdpos _
+  omega
+
+-- Finite polynomial coefficient arrays with per-variable degree < d
+-- have d^n coefficients. Use actual vector spaces and a linear map,
+-- not merely a postulated inequality of dimensions.
+theorem ordered_cycle_kernel
+    {K : Type*} [Field K] (d n e J m : ℕ)
+    (he : 2 ≤ e) (hen : e ≤ n) (hd : J * e * m + 2 ≤ d)
+    (L : ((Fin n → Fin d) → K) →ₗ[K]
+      (Fin (J * e * m * (d - 1) * d^(n-e)) → K)) :
+    1 < Module.finrank K (LinearMap.ker L) := by
+  apply cancellation_kernel_dimension
+  simpa [Module.finrank_fintype_fun_eq_card, Fintype.card_fun] using
+    ordered_cycle_dimension_gap d n e J m he hen hd
+
 end MalmquistCore
 
 #print axioms MalmquistCore.monic_pole_bound
@@ -461,3 +499,6 @@ end MalmquistCore
 #print axioms MalmquistCore.algebraic_derivative_formula
 #print axioms MalmquistCore.relative_algClosure_deriv_stable
 #print axioms MalmquistCore.integral_of_minpoly_coeff_lift
+
+#print axioms MalmquistCore.ordered_cycle_dimension_gap
+#print axioms MalmquistCore.ordered_cycle_kernel
