@@ -958,6 +958,101 @@ theorem sequentialAlgebroidField_deriv_stable
     (sequentialMeromorphicField_deriv_stable R H hR hH hord hlogR hgap)
 
 
+
+-- R96: the exact radius family used in the proof satisfies all
+-- analytic stability hypotheses, once the large-scale sequence has
+-- been selected. In particular the reciprocal gap contributes only
+-- log H plus a constant depending on the two fixed offsets.
+def scaledRadius (r H : ℕ → ℝ) (c : ℝ) (j : ℕ) : ℝ :=
+  r j + c / H j
+
+theorem scaledRadius_tendsto (r H : ℕ → ℝ)
+    (hr : Tendsto r atTop atTop) (hH : Tendsto H atTop atTop)
+    (c : ℝ) (hc : 0 ≤ c) :
+    Tendsto (scaledRadius r H c) atTop atTop := by
+  apply tendsto_atTop_mono' _ _ hr
+  filter_upwards [hH.eventually (eventually_ge_atTop (1 : ℝ))] with j hj
+  change r j ≤ r j + c / H j
+  linarith [div_nonneg hc (by linarith : 0 ≤ H j)]
+
+theorem scaledRadius_ordered (r H : ℕ → ℝ) (hH : Tendsto H atTop atTop)
+    (c c' : ℝ) (hc : c < c') :
+    ∀ᶠ j in atTop, scaledRadius r H c j < scaledRadius r H c' j := by
+  filter_upwards [hH.eventually (eventually_ge_atTop (1 : ℝ))] with j hj
+  unfold scaledRadius
+  have hh : 0 < H j := by linarith
+  have hd : c / H j < c' / H j := (div_lt_div_iff_of_pos_right hh).2 hc
+  linarith
+
+theorem scaledRadius_log_small (r H : ℕ → ℝ)
+    (hr : Tendsto r atTop atTop) (hH : Tendsto H atTop atTop)
+    (hlog : (fun j => Real.log (r j)) =o[atTop] H) :
+    SeqSmall (scaledRadius r H) H Real.log := by
+  intro c hc
+  have hconst : (fun _ : ℕ => Real.log 2) =o[atTop] H :=
+    (seqSmall_isGrowthClass (scaledRadius r H) H
+      (fun a ha => scaledRadius_tendsto r H hr hH a ha.1) hH).const _ c hc
+  refine (IsBigO.of_bound 1 ?_).trans_isLittleO (hconst.add hlog)
+  filter_upwards [hr.eventually (eventually_ge_atTop (1 : ℝ)),
+    hH.eventually (eventually_ge_atTop (1 : ℝ))] with j hj hk
+  have h0 : 0 ≤ c / H j := div_nonneg hc.1 (by linarith)
+  have h1 : c / H j ≤ 1 := (div_le_iff₀ (by linarith : 0 < H j)).2 (by linarith [hc.2])
+  have hl : 1 ≤ scaledRadius r H c j := by unfold scaledRadius; linarith
+  have hu : scaledRadius r H c j ≤ 2 * r j := by unfold scaledRadius; linarith
+  have hh : Real.log (scaledRadius r H c j) ≤ Real.log 2 + Real.log (r j) := by
+    rw [← Real.log_mul (by norm_num : (2 : ℝ) ≠ 0) (by linarith : r j ≠ 0)]
+    exact Real.log_le_log (by linarith) hu
+  change ‖Real.log (scaledRadius r H c j)‖ ≤ 1 * ‖Real.log 2 + Real.log (r j)‖
+  rw [Real.norm_of_nonneg (Real.log_nonneg hl),
+    Real.norm_of_nonneg ((Real.log_nonneg hl).trans hh), one_mul]
+  exact hh
+
+open scoped Real in
+theorem scaledRadius_gap_small (r H : ℕ → ℝ)
+    (hr : Tendsto r atTop atTop) (hH : Tendsto H atTop atTop)
+    (c c' : ℝ) (hc : c < c') :
+    (fun j => log⁺ (scaledRadius r H c' j - scaledRadius r H c j)⁻¹)
+      =o[atTop] H := by
+  have hlog : (fun j => Real.log (H j)) =o[atTop] H := by
+    simpa [Function.comp_def] using Real.isLittleO_log_id_atTop.comp_tendsto hH
+  have hconst : (fun _ : ℕ => log⁺ (c' - c)⁻¹) =o[atTop] H :=
+    (seqSmall_isGrowthClass (scaledRadius r H) H
+      (fun a ha => scaledRadius_tendsto r H hr hH a ha.1) hH).const _ 0 (by norm_num)
+  refine (IsBigO.of_bound 1 ?_).trans_isLittleO (hlog.add hconst)
+  filter_upwards [hH.eventually (eventually_ge_atTop (1 : ℝ))] with j hj
+  have hp : H j ≠ 0 := by linarith
+  have hc0 : c' - c ≠ 0 := by linarith
+  have he : (scaledRadius r H c' j - scaledRadius r H c j)⁻¹ =
+      H j * (c' - c)⁻¹ := by
+    unfold scaledRadius
+    field_simp [hp, hc0]
+    <;> ring
+  have hh : log⁺ (scaledRadius r H c' j - scaledRadius r H c j)⁻¹ ≤
+      Real.log (H j) + log⁺ (c' - c)⁻¹ := by
+    rw [he]
+    calc
+      _ ≤ log⁺ (H j) + log⁺ (c' - c)⁻¹ := Real.posLog_mul
+      _ = _ := by rw [Real.posLog_eq_log (by rwa [abs_of_nonneg (by linarith)])]
+  change ‖log⁺ (scaledRadius r H c' j - scaledRadius r H c j)⁻¹‖ ≤
+    1 * ‖Real.log (H j) + log⁺ (c' - c)⁻¹‖
+  rw [Real.norm_of_nonneg Real.posLog_nonneg,
+    Real.norm_of_nonneg (Real.posLog_nonneg.trans hh), one_mul]
+  exact hh
+
+theorem scaledRadius_sequentialAlgebroid_deriv_stable (r H : ℕ → ℝ)
+    (hr : Tendsto r atTop atTop) (hH : Tendsto H atTop atTop)
+    (hlog : (fun j => Real.log (r j)) =o[atTop] H) :
+    IsDifferentialSubfield actualAlgebroidDerivation
+      (sequentialAlgebroidField (scaledRadius r H) H
+        (fun c hc => scaledRadius_tendsto r H hr hH c hc.1) hH) := by
+  apply sequentialAlgebroidField_deriv_stable
+  · intro c hc c' hc' hcc'
+    exact scaledRadius_ordered r H hH c c' hcc'
+  · exact scaledRadius_log_small r H hr hH hlog
+  · intro c hc c' hc' hcc'
+    exact scaledRadius_gap_small r H hr hH c c' hcc'
+
+
 end
 
 end MalmquistVD
@@ -1030,3 +1125,9 @@ end MalmquistVD
 #print axioms MalmquistVD.actualAlgebroidDerivation_on_merField
 #print axioms MalmquistVD.stableMeromorphicSubfield_algClosure_deriv_stable
 #print axioms MalmquistVD.sequentialAlgebroidField_deriv_stable
+
+#print axioms MalmquistVD.scaledRadius_tendsto
+#print axioms MalmquistVD.scaledRadius_ordered
+#print axioms MalmquistVD.scaledRadius_log_small
+#print axioms MalmquistVD.scaledRadius_gap_small
+#print axioms MalmquistVD.scaledRadius_sequentialAlgebroid_deriv_stable
