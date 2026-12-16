@@ -28,7 +28,7 @@ jobs:
           import json
           p = json.load(open('lake-manifest.json'))['packages']
           m = [x for x in p if x['name'] == 'mathlib']
-          assert len(m) == 1 and m[0]['rev'] == 'fc4f59e577feb1a4956671bc04ac18aaaf8cd842', m
+          assert len(m) == 1 and m[0]['rev'] == '82c5177d47b4a5caa92b86edfeb714d9bd940e80', m
           assert open('lean-toolchain').read().strip() == 'leanprover/lean4:v4.36.0'
           PY
           lake exe cache get
