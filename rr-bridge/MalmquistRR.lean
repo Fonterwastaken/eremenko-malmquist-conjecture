@@ -1,5 +1,6 @@
 import RiemannRoch.CoordinateFree.RiemannRoch
 import Mathlib.RingTheory.LaurentSeries
+import Mathlib.FieldTheory.IsAlgClosed.Basic
 
 /-!
 R47: independent pinned Riemann–Roch bridge using Guanghao Li's intrinsic
@@ -108,6 +109,30 @@ theorem exists_nonzero_rrLaurentJet (D : FunctionField.Divisor k K) (rows : ℕ)
     have h := LinearMap.mem_ker.mp f.property
     exact congrFun h i
 
+
+-- R69: the intrinsic place really has degree one over an algebraically
+-- closed coefficient field. The positive degree follows from the
+-- checked coordinate-place residue theorem, not an extra assumption.
+theorem intrinsic_place_degree_one [IsAlgClosed k]
+    (P : FunctionField.Place k K) : P.degree = 1 := by
+  let w := (FunctionField.chartToPlace k K).symm P
+  have hp := FunctionField.Chart.placeDegree_pos k K w
+  rw [FunctionField.placeDegree_eq] at hp
+  have hp' : 0 < P.degree := by simpa [w] using hp
+  letI : FiniteDimensional k P.residueField :=
+    FiniteDimensional.of_finrank_pos hp'
+  let e : k ≃ₐ[k] P.residueField :=
+    AlgEquiv.ofBijective (Algebra.ofId k P.residueField)
+      IsAlgClosed.algebraMap_bijective_of_isIntegral
+  change Module.finrank k P.residueField = 1
+  rw [← e.toLinearEquiv.finrank_eq, Module.finrank_self]
+
+theorem single_place_dimension_algClosed [IsAlgClosed k]
+    (P : FunctionField.Place k K) (m : ℕ) :
+    (FunctionField.ell k K (Finsupp.single P (m : ℤ)) : ℤ) ≥
+      (m : ℤ) + 1 - (FunctionField.genus k K : ℤ) :=
+  single_place_dimension_lower k K P m (intrinsic_place_degree_one k K P)
+
 end
 end MalmquistRR
 
@@ -121,3 +146,6 @@ end MalmquistRR
 
 #print axioms MalmquistRR.rrLaurentJetMap_kernel
 #print axioms MalmquistRR.exists_nonzero_rrLaurentJet
+
+#print axioms MalmquistRR.intrinsic_place_degree_one
+#print axioms MalmquistRR.single_place_dimension_algClosed
