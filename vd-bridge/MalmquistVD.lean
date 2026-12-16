@@ -538,6 +538,51 @@ theorem admissiblePhi_one_bigO (phi : ℝ → ℝ) (hphi : AdmissiblePhi phi) :
     (1 : ℝ) = (1 / phi 0) * phi 0 := by field_simp
     _ ≤ (1 / phi 0) * phi r := mul_le_mul_of_nonneg_left hle (by positivity)
 
+
+-- R68: any derivation of an algebraic extension agreeing on the
+-- base is the explicit minimal-polynomial derivation. This rules
+-- out a vacuous or unintended choice of D in the final target.
+theorem algebraicExtensionDerivation_unique
+    {F E : Type*} [Field F] [Field E] [CharZero F] [Algebra F E]
+    [Differential F] [Algebra.IsAlgebraic F E]
+    (D : Derivation ℤ E E)
+    (hD : ∀ a : F, D (algebraMap F E a) = algebraMap F E (Differential.deriv a)) :
+    D = algebraicExtensionDerivation F E := by
+  letI : Differential E := ⟨D⟩
+  letI : DifferentialAlgebra F E := ⟨hD⟩
+  apply DFunLike.ext
+  intro x
+  change Differential.deriv x = algebraicDerivativeCandidate F E x
+  have hx : IsIntegral F x := Algebra.IsIntegral.isIntegral x
+  have hn : Polynomial.aeval x (Polynomial.derivative (minpoly F x)) ≠ 0 :=
+    (minpoly.irreducible hx).separable.aeval_derivative_ne_zero (minpoly.aeval F x)
+  have he := Differential.deriv_aeval_eq x (minpoly F x)
+  rw [minpoly.aeval, map_zero] at he
+  unfold algebraicDerivativeCandidate
+  apply (eq_div_iff hn).2
+  linear_combination -he
+
+theorem actualAlgebroidDerivation_unique
+    (D : Derivation ℤ AlgebroidField AlgebroidField)
+    (hD : ExtendsMeromorphicDeriv D) :
+    D = actualAlgebroidDerivation := by
+  letI : Differential MerField := meromorphicDifferential
+  letI : CharZero MerField := Algebra.charZero_of_charZero ℂ MerField
+  change D = algebraicExtensionDerivation MerField AlgebroidField
+  apply algebraicExtensionDerivation_unique
+  intro a
+  let f := MeromorphicOn.FunctionRing.out a
+  have hf : Meromorphic f := MeromorphicOn.FunctionRing.meromorphic_out a
+  have ha : hf.toFunctionRing = a := by
+    apply Subtype.ext
+    exact MeromorphicOn.FunctionRing.coe_out a
+  have he := hD f hf hf.deriv
+  rw [ha] at he
+  change D (algebraMap MerField AlgebroidField a) =
+    algebraMap MerField AlgebroidField (meromorphicDerivation a)
+  rw [← ha, meromorphicDerivation_rep]
+  exact hD f hf hf.deriv
+
 end
 
 end MalmquistVD
@@ -585,3 +630,6 @@ end MalmquistVD
 #print axioms MalmquistVD.actualAlgebroidDerivation_extends
 
 #print axioms MalmquistVD.admissiblePhi_one_bigO
+
+#print axioms MalmquistVD.algebraicExtensionDerivation_unique
+#print axioms MalmquistVD.actualAlgebroidDerivation_unique
