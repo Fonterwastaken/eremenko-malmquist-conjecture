@@ -37,3 +37,7 @@ Source rechecked 16 December via Eremenko's unsolved-problems page and the linke
 - Posner, Integral closure of differential rings, Pacific J. Math. 10 (1960), 1393–1396, https://msp.org/pjm/1960/10-4/pjm-v10-n4-p32-p.pdf
 
 Release state: NO-GO for a certified breakthrough. The classical manuscript is a candidate for specialist review. Exact final theorem is still absent. The new geometry source and pending CI must not be described as fully verified.
+
+## Additional completed R99 run
+
+Run 49906397624 failed on the same earlier power-series coercion. Its actual axiom reports for intrinsic_place_dvr, derivative_bound_subring_closure and derivative_bound_div_unit contain only propext, Classical.choice and Quot.sound, so those individual declarations elaborated without sorryAx. The dependent Laurent embedding and RR jet declarations had sorryAx in that failed run and are not certified. The corrected R102/R103 full module runs must still pass.
