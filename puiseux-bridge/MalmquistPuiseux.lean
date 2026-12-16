@@ -71,7 +71,7 @@ theorem extend_realized_place
     (f : K →+* PuiseuxSeries F) (W : ValuationSubring (PuiseuxSeries F)) :
     ∃ V : ValuationSubring E,
       V.comap (algebraMap K E) = W.comap f := by
-  obtain ⟨g, hg⟩ := extend_ring_embedding_to_puiseux f
+  obtain ⟨g, hg⟩ := extend_ring_embedding_to_puiseux (E := E) f
   refine ⟨W.comap g, ?_⟩
   rw [ValuationSubring.comap_comap]
   have h : g.comp (algebraMap K E) = f := by
