@@ -655,10 +655,12 @@ theorem primitiveCoeff_mem_subring {F : Type*} [Field F]
     apply R.mul_mem _ (hunit n)
     apply R.sub_mem
     · apply R.sub_mem
-      · split_ifs <;> simp
+      · split_ifs
+        · exact R.one_mem
+        · exact R.zero_mem
       · apply R.sum_mem
         intro j hj
-        exact R.mul_mem (R.mul_mem (hb _) (R.natCast_mem _)) (ih _ j.isLt)
+        exact R.mul_mem (R.mul_mem (hb _) (natCast_mem R _)) (ih _ j.isLt)
     · split_ifs with h
       · exact hD _ (ih _ (by omega))
       · exact R.zero_mem
