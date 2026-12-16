@@ -9,7 +9,7 @@
 - R47 Riemann-Roch run 49758331022: success; all six printed theorems use only standard axioms, including the actual RRspace kernel.
 - R49 combined local algebra run 49774092451: success; fourteen axiom reports including five Puiseux wrappers, two RR wrappers, and seven upstream declarations, all standard axioms. Both theories are now checked together on v4.36.
 - R51 PDF run 49774634969: success; manuscript includes the minimal-polynomial descent proof.
-- R52 run 49774741901: regression passed; core still in progress at last check.
+- R52 run 49774741901: both jobs completed successfully, 38 unique named theorem axiom reports, standard axioms only.
 - R53 ProjectVD run 49774792245: failed only in the nil case of the split-product lemma, due to a looping simp rule. The two R50 membership statements and the linear-factor Gauss norm lemma printed only standard axioms. R55 replaced the looping simp with explicit rewrites, commit ca6b8d23f5a2fd3d4d4dc47288c8c182e9b57a29, new run 49775205728 in progress at last check.
 - R54 full toolchain integration experiment 49774986492: in progress at last check. This uses a root Mathlib pin matching ProjectVD v4.37 and rebuilds the two LeanPool libraries from source. It also attempts to port the v4.19 core. No success asserted.
 
