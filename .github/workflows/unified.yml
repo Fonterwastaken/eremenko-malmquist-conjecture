@@ -74,13 +74,19 @@ jobs:
           set -o pipefail
           python port_core.py
           lake env lean -o MalmquistCorePort.olean MalmquistCorePort.lean | tee core-axioms.txt
+      - name: Build actual geometric place and Riemann-Roch integration
+        working-directory: unified
+        run: |
+          set -o pipefail
+          export LEAN_PATH="$PWD${LEAN_PATH:+:$LEAN_PATH}"
+          lake env lean -o MalmquistGeometry.olean MalmquistGeometry.lean | tee geometry-axioms.txt
       - name: Audit the combined theorem dependencies
         working-directory: unified
         run: |
           python - <<'PY'
           import re
           from pathlib import Path
-          for name in ('combined-axioms.txt', 'core-axioms.txt'):
+          for name in ('combined-axioms.txt', 'core-axioms.txt', 'geometry-axioms.txt'):
               s = Path(name).read_text()
               found = re.findall(r'depends on axioms: \[([^\]]*)\]', s)
               assert found
