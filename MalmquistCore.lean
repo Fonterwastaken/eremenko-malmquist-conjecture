@@ -428,6 +428,7 @@ theorem integral_of_minpoly_coeff_lift
     Polynomial.lifts_and_natDegree_eq_and_monic hl (minpoly.monic hx)
   refine ⟨p, hmon, ?_⟩
   change Polynomial.aeval x p = 0
+  change Polynomial.aeval x p = 0
   rw [← Polynomial.aeval_map_algebraMap F x p, hp, minpoly.aeval]
 
 
