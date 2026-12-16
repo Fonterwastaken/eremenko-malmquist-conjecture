@@ -28,8 +28,8 @@ jobs:
           import json
           p = json.load(open('lake-manifest.json'))['packages']
           m = [x for x in p if x['name'] == 'mathlib']
-          assert len(m) == 1 and m[0]['rev'] == 'd9b52be35d67acc443d5524b8c8766ce6c777716', m
-          assert open('lean-toolchain').read().strip() == 'leanprover/lean4:v4.37.0'
+          assert len(m) == 1 and m[0]['rev'] == 'fc4f59e577feb1a4956671bc04ac18aaaf8cd842', m
+          assert open('lean-toolchain').read().strip() == 'leanprover/lean4:v4.36.0'
           PY
           lake exe cache get
       - name: Build all selected upstream theories
