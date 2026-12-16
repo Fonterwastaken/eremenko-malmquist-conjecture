@@ -428,7 +428,6 @@ theorem integral_of_minpoly_coeff_lift
     Polynomial.lifts_and_natDegree_eq_and_monic hl (minpoly.monic hx)
   refine ⟨p, hmon, ?_⟩
   change Polynomial.aeval x p = 0
-  change Polynomial.aeval x p = 0
   rw [← Polynomial.aeval_map_algebraMap F x p, hp, minpoly.aeval]
 
 
@@ -469,6 +468,51 @@ theorem ordered_cycle_kernel
   simpa [Module.finrank_fintype_fun_eq_card, Fintype.card_fun] using
     ordered_cycle_dimension_gap d n e J m he hen hd
 
+
+-- R38: scalar cancellation of a complete cyclic orbit, valid for
+-- arbitrary positive and negative Laurent exponents.
+theorem cyclic_geometric_sum_zero {F : Type*} [Field F]
+    (w : F) (e : ℕ) (hw : w ^ e = 1) (hne : w ≠ 1) :
+    (∑ j ∈ Finset.range e, w ^ j) = 0 := by
+  have h := geom_sum_mul w e
+  rw [hw, sub_self] at h
+  exact (mul_eq_zero.mp h).resolve_right (sub_ne_zero.mpr hne)
+
+theorem primitive_root_trace_coeff_zero {F : Type*} [Field F]
+    {zeta : F} {e : ℕ} (hroot : IsPrimitiveRoot zeta e)
+    (he : e ≠ 0) (nu : ℤ) (a : F)
+    (hvanish : (e : ℤ) ∣ nu → a = 0) :
+    (∑ j ∈ Finset.range e, a * (zeta ^ nu) ^ j) = 0 := by
+  rw [← Finset.mul_sum]
+  by_cases hd : (e : ℤ) ∣ nu
+  · rw [hvanish hd, zero_mul]
+  · have hn : zeta ^ nu ≠ 1 := fun h =>
+      hd ((hroot.zpow_eq_one_iff_dvd nu).mp h)
+    have hz : zeta ≠ 0 := hroot.ne_zero he
+    have hw : (zeta ^ nu) ^ e = 1 := by
+      calc
+        (zeta ^ nu) ^ e = (zeta ^ nu) ^ (e : ℤ) := by simp
+        _ = zeta ^ (nu * (e : ℤ)) := by rw [zpow_mul]
+        _ = zeta ^ ((e : ℤ) * nu) := by rw [mul_comm nu]
+        _ = (zeta ^ (e : ℤ)) ^ nu := by rw [zpow_mul]
+        _ = 1 := by rw [hroot.zpow_eq_one, one_zpow]
+    rw [cyclic_geometric_sum_zero _ _ hw hn, mul_zero]
+
+-- R38: the exact Riemann--Roch dimension estimate for trace cancellation.
+-- The domain V is to be instantiated with L(kP); the geometric
+-- identification and the construction of its Laurent coefficient map
+-- remain separate proof obligations.
+theorem trace_cancellation_kernel {F V : Type*} [Field F]
+    [AddCommGroup V] [Module F V] [FiniteDimensional F V]
+    (k e g : ℕ) (he : 2 ≤ e) (hk : 2*g + 2 ≤ k)
+    (hdim : Module.finrank F V = k + 1 - g)
+    (L : V →ₗ[F] (Fin (k/e) → F)) :
+    1 < Module.finrank F (LinearMap.ker L) := by
+  apply cancellation_kernel_dimension
+  rw [Module.finrank_fin_fun, hdim]
+  have hdiv : k/e ≤ k/2 := Nat.div_le_div_left he
+  omega
+
 end MalmquistCore
 
 #print axioms MalmquistCore.monic_pole_bound
@@ -504,3 +548,7 @@ end MalmquistCore
 
 #print axioms MalmquistCore.ordered_cycle_dimension_gap
 #print axioms MalmquistCore.ordered_cycle_kernel
+
+#print axioms MalmquistCore.cyclic_geometric_sum_zero
+#print axioms MalmquistCore.primitive_root_trace_coeff_zero
+#print axioms MalmquistCore.trace_cancellation_kernel
