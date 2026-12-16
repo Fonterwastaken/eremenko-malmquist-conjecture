@@ -10,10 +10,10 @@
 \newcommand{\ord}{\operatorname{ord}}
 \newcommand{\OO}{\mathcal O}
 \title{A proposed proof of Eremenko's generalization of Malmquist's theorem}
-\date{16 December 2026 --- R51 review draft}
+\date{16 December 2026 --- R62 review draft}
 \begin{document}
 \begin{abstract}
-We present a candidate argument for the conjecture of Eremenko dated October 5, 2026, concerning one-variable differential function fields over a growth-restricted field of algebroid functions. The argument combines descent of regular differential structures, finite-jet separation of pairwise independent conjugates, a trace cancellation on a curve, and a two-radius logarithmic derivative estimate. We give elementary replacements for the normalization theorem for derivations, Riemann--Roch, and the earlier model-theoretic descent and independence arguments, as well as a direct proof of the required weaker algebroid estimate. This is a research draft for verification: independent review and full formal verification have not been completed.
+We present a candidate argument for the conjecture of Eremenko dated October 5, 2026, concerning one-variable differential function fields over a growth-restricted field of algebroid functions. The argument combines descent of regular differential structures, finite-jet separation of pairwise independent conjugates, a trace cancellation on a curve, and a two-radius logarithmic derivative estimate. We give elementary replacements for the normalization theorem for derivations and the earlier model-theoretic descent and independence arguments, as well as a direct proof of the required weaker algebroid estimate. The local cancellation uses finite polar jets rather than specialization of an entire formal coordinate. This is a research draft for verification: independent review and full formal verification have not been completed.
 \end{abstract}
 \maketitle
 
@@ -166,46 +166,66 @@ Write $s=|I|\le n\le d+1$. Comparing the coefficients of $U^{d-j}V^j$, $0\le j<s
 \end{proof}
 For $n=1$, the trace of any nonconstant function is outside $S$ by genericity. Thus pairwise independence suffices for the trace construction; no model-theoretic independence theorem is needed.
 
-\section{Polar Puiseux cycles}
-As $C$ itself is not Fuchsian, some point $P\in X(S)$ admits a local uniformizer $t$ with $Dt=t^{1-e}b(t)$, where $e\ge2$ and $b\in S[[t]]$ is a unit. Otherwise the formal derivation $D_S+Dt\,\partial_t$ would preserve $S[[t]]$ and hence the local ring. The formal derivation agrees with the given one by uniqueness of extension from $S(t)$ to its algebraic extension. The recursion for $Dh=1$, $h\in t^e S[[t]]$, is triangular: at degree $j\ge0$ the coefficient of the new unknown $h_{j+e}$ is $(j+e)b(0)\ne0$. Thus $h_e=1/(eb(0))$, and $W=h^{1/e}$ is a formal local coordinate after choosing its leading root in $S$.
+\section{Polar Puiseux cycles and finite-jet cancellation}
+As $C$ itself is not Fuchsian, there is a point $P\in X(S)$ with a uniformizer $t$ satisfying $Dt=t^{1-e}b(t)$, where $e\ge2$ and $b$ is regular and a unit at $P$. Otherwise the formal derivation $D_S+Dt\,\partial_t$ would preserve $S[[t]]$ and hence the local ring. The formal derivation agrees with the given one by uniqueness of the algebraic extension from $S(t)$.
 
-We record the specialization details. For each nonzero member of any finite list of small coefficients, take the nonzero meromorphic coefficients of the monic minimal polynomials of that member and its reciprocal, and their nonzero discriminants. They are all in $S\cap k$ by the symmetric coefficient bound. Delete the zeros and poles of these finitely many meromorphic functions. The resulting set has small reduced integrated count, by the ordinary first main theorem. At every remaining point, all images of every listed member in the local Puiseux field are regular units, and lie in $\C[[q]]$: the monic coefficients are holomorphic, the discriminant makes the roots simple, and the reciprocal polynomial excludes zero roots. The formal Hensel lemma (or the holomorphic implicit function theorem) gives all the simple root germs. This argument controls the exceptional set directly on the base, without a global coefficient cover.
-
-The curve, the section $P$, the parameter $t$, and a finite list of rational functions with specified polar bounds descend over a finitely generated $\C$-subalgebra of $S$. Localize at finitely many nonzero elements to obtain a smooth projective relative curve with a section $P$, with $t$ etale near the section and $b$ regular and a unit there. These are finite-presentation conditions: the closed nonsmooth locus has closed image under the projective morphism and misses the generic point; the section and its local chart extend after shrinking; functions with poles bounded by $mP$ extend as sections of the indicated line bundle. The finitely many relevant equalities of sections extend after clearing denominators. Include all these denominators, the coefficients of the chosen functions and their finite Laurent jets in the small list. This gives an exceptional set with $\overline N_{\rm exc}(R_j(c))=o(H_j)$. No differential stability of this finitely generated coefficient algebra is needed.
-
-Enlarge the finite coefficient field and the exceptional list to include the small elements in the primitive polynomial of $LC/L$ and its coordinate formulas. Other coefficients belong to $k$ and may have arbitrarily large growth: their poles are not deleted. At a good germ over $z_0$, these meromorphic functions lie in $\C((q))$, $q=z-z_0$. Embedding the finite field generated by the conjugate tuples and the finite coefficient field into an algebraic closure of this Laurent field, extending the chosen coefficient germ, preserves distinctness. The tuples are permuted by local Puiseux monodromy. Properness of the good curve model extends each Puiseux point to the special fiber.
-
-If a tuple specializes to $P$, then $t(q)$ has positive valuation. The completed etale chart is $\C[[q,t]]$. The recursion for $h$ specializes to this chart, because coefficient differentiation preserves $\C[[q]]$ and the only new divisions are by integers and the unit $b(q,0)$. Substitution of $t(q)$ is formally valid. The chain rule gives $(d/dq)h(q,t(q))=1$, and the constant term is zero. Therefore
-\[
- W(q,t(q))^e=q.
-\]
-Since $W$ is an invertible formal coordinate, there are exactly $e$ possible distinct germs through $P$, with $W=\zeta^i q^{1/e}$ for $i=0,\ldots,e-1$ and $\zeta$ a primitive $e$-th root of unity. The local monodromy acts transitively on them, so either no conjugate tuple hits $P$, or exactly one full cycle of $e$ distinct tuples does. No convergence of $W$ is assumed.
-
-\section{Trace cancellation}
-Choose the $Q_i$ from Lemma~\ref{lem:jettrace} avoiding the polar point $P$ (if $n=1$, choose any $Q_1\ne P$). Put $M=\max(1,n-1)$ and let $g$ be the genus of $X$. Choose an integer $k_0>2g-2$ with
+Choose the $Q_i$ from Lemma~\ref{lem:jettrace} avoiding $P$ (if $n=1$, choose any $Q_1\ne P$). Put $M=\max(1,n-1)$ and choose an integer $k_0>2g-2$ with
 \[
  k_0+1-g-\lfloor k_0/e\rfloor-nM>0.
 \]
-Such an integer exists since $e\ge2$. Riemann--Roch gives $V=L(k_0P)$ with $\dim_S V=k_0+1-g$. For $f\in V$, write its Laurent expansion in $W$ as
+Such an integer exists since $e\ge2$. Riemann--Roch gives $V=L(k_0P)$ with $\dim_S V=k_0+1-g$.
+
+We use only finite jets of the polar normal form. Fix $N=e+k_0$. The triangular recursion for $Dh=1$ gives a polynomial $h\in t^e S[t]$ of degree at most $N$, with leading coefficient $h_e=1/(eb(0))$, such that
 \[
- f=\sum_{\nu\ge-k_0}a_\nu(f)W^\nu.
+ Dh-1\in t^{N+1-e}\OO_P.
 \]
-Impose $a_{-e\ell}(f)=0$ for $1\le\ell\le\lfloor k_0/e\rfloor$, and impose vanishing to order at least $M$ at each $Q_i$. The latter gives at most $nM$ homogeneous linear conditions, using the first $M$ Taylor coefficients at each point. The simultaneous kernel has positive dimension. Choose a nonzero $f$ in it. Since $f$ vanishes at $Q_1$, it is nonconstant and its unique pole is $P$, of some order $m>0$.
+Indeed at degree $j\ge0$ the coefficient of the new unknown $h_{j+e}$ is $(j+e)b(0)\ne0$, and we solve successively through degree $N-e$. Choose the $e$-th root of $h_e$ in $S$. The finite root recursion produces a polynomial $W\in tS[t]$ of degree at most $N-e+1$ with $W/t$ a unit and $W^e-h\in t^{N+1}\OO_P$. Thus $W$ is a rational uniformizer; neither an infinite primitive nor its infinite root needs to specialize.
 
-Alternatively the integral-basis argument of the single-pole lemma gives the same dimension conclusion without Riemann--Roch. In that argument $z=1/t$ for a uniformizer at $P$, so the ramification index at $P$ is one. The space of integral-basis combinations of $z$-degree at most $k$ regular at other places over infinity has dimension at least $k+d-\sum_{Q\ne P}C_Q$ and polar order at $P$ at most $k+C_P$. The at most $\lfloor(k+C_P)/e\rfloor+nM$ constraints leave a positive-dimensional kernel for sufficiently large $k$.
-
-Put
+Impose on $f\in V$ the vanishing of the negative Laurent coefficients $a_{-e\ell}(f)$ in $W$ for $1\le\ell\le\lfloor k_0/e\rfloor$, and impose vanishing to order at least $M$ at each $Q_i$. There are at most $\lfloor k_0/e\rfloor+nM$ linear conditions. Choose a nonzero member of their positive-dimensional simultaneous kernel. It is nonconstant because it vanishes at $Q_1$, and its only pole is $P$, of order $m\le k_0$. Write
+\[
+ f=\sum_{\ell=1}^{m} a_{-\ell} W^{-\ell}+r_0,\qquad r_0\in\OO_P.
+\]
+Alternatively the integral-basis argument of the single-pole lemma supplies the same positive dimension for sufficiently large polar bounds. Set
 \[
  u=\sum_{i=1}^{n} f(p_i)=\operatorname{Tr}_{LC/L}(f(p_1)).
 \]
-In particular $u\in L\subset K$, and Lemma~\ref{lem:jettrace} (or genericity if $n=1$) gives $u\notin S$.
+Then $u\in L$ and the finite-jet trace separation lemma (or genericity if $n=1$) gives $u\notin S$.
 
-At any good germ, the polar slots, if present, form a complete $e$-cycle. For a primitive $e$-th root $\zeta$ and $s^e=q$,
+We record the specialization details. For each nonzero member of a finite list of small coefficients, take the nonzero meromorphic coefficients of the monic minimal polynomials of that member and its reciprocal, and their nonzero discriminants. They are all in $S\cap k$ by the symmetric coefficient bound. Delete the zeros and poles of those finitely many meromorphic functions. The resulting set has small reduced integrated count, by the ordinary first main theorem. At every remaining point, all images of every listed member in the local Puiseux field are regular units in $\C[[q]]$, by the simple-root and reciprocal conditions and the formal Hensel lemma.
+
+Spread out the curve, section $P$, etale parameter $t$, and the rational functions
 \[
- \sum_{j=0}^{e-1}f(\zeta^j s)
- =\sum_{\nu}a_\nu(f)s^\nu\sum_{j=0}^{e-1}\zeta^{j\nu}.
+ b,\quad (Dh-1)/t^{N+1-e},\quad (W^e-h)/t^{N+1},
+ \quad W/t,\quad r_0
 \]
-The inner sum vanishes unless $e\mid\nu$, when it equals $e$. All negative coefficients in the surviving congruence class vanish by construction. The identity remains valid after specializing the small coefficients at a good germ, where they belong to $\C[[q]]$; the nonnegative part is legitimate in the formal topology and the negative part is finite. Other slots are regular, even if they are ramified. The same argument applies after every embedding of the finite field containing the tuple coordinates and coefficients into the local Puiseux closure, since each coefficient germ is good. Consequently $p_a(u)=0$ at every nonexceptional base value $a$. If $n<e$, no polar cycle can occur and the conclusion holds as well.
+over a finitely generated $\C$-subalgebra of $S$. After localizing at finitely many nonzero elements, the curve is smooth and projective, the chart is etale near the section, the displayed functions are regular there, and $b,W/t$ are units. The pole bound for $f$ extends as a line-bundle section. These are finite-presentation conditions: remove the closed image of the nonsmooth locus under the projective morphism, extend the section and shrink its chart, and clear the finitely many denominators in the rational identities. Include all these denominators and finite coefficients in the small list. Include also the small elements in the primitive polynomial of $LC/L$ and its coordinate formulas. Other coefficients belong to $k$ and may have arbitrarily large growth: their poles are not deleted. Thus the resulting exceptional set has $\overline N_{\rm exc}(R_j(c))=o(H_j)$.
+
+At a good germ over $z_0$, use $q=z-z_0$ and embed the finite field generated by the conjugate tuples and the finite coefficient field into an algebraic closure of $\C((q))$, extending the chosen coefficient germ. The distinct tuples remain distinct and are permuted by local Puiseux automorphisms. Properness extends each tuple over its valuation ring. For a tuple specializing to $P$, let $\alpha=\ord_q(t)>0$. The equation
+\[
+ \frac{d}{dq}(t^e)=e b(q,t)
+\]
+has a unit right side. Hence $e\alpha-1=0$, so $\alpha=1/e$, and the leading coefficient $a$ of $t$ satisfies $a^e=eb(0,0)$.
+
+Two distinct tuples through $P$ with the same leading coefficient are impossible. If their $t$-series coincide then the tuples coincide by the completed etale chart. Otherwise put $\beta=\ord_q(t_1-t_2)>1/e$. Factoring the difference of $e$-th powers gives
+\[
+ \ord_q(t_1^e-t_2^e)=\beta+(e-1)/e.
+\]
+Differentiation subtracts one from this positive order. But $b(q,t_1)-b(q,t_2)$ has order at least $\beta$ because the difference of these regular series is divisible by $t_1-t_2$. The differential equation would force $\beta-1/e\ge\beta$, a contradiction. Thus each leading coefficient determines at most one tuple. Local Puiseux automorphisms fix the coefficient germ and act transitively on the $e$ possible leading coefficients. Consequently either no tuple specializes to $P$, or exactly one full cycle does.
+
+Along each polar tuple, the finite polynomial $h$ has zero constant term, and its displayed differential identity gives $\ord_q(dh/dq-1)\ge(N+1-e)/e$. For a nonzero Puiseux series of positive order differentiation subtracts one, so
+\[
+ \ord_q(h-q)\ge(N+1)/e,\qquad
+ \ord_q(W^e-q)\ge(N+1)/e.
+\]
+The second inequality uses the regular quotient $(W^e-h)/t^{N+1}$. Write $s=q^{1/e}$. The leading coefficient of $W/s$ is an $e$-th root of unity, say $\zeta^j$. The other $e-1$ factors in $W^e-q=\prod_{\ell=0}^{e-1}(W-\zeta^\ell s)$ have order exactly $1/e$. Hence $\ord_q(W-\zeta^j s)\ge(N-e+2)/e$, including the case of exact equality $W=\zeta^j s$. For $1\le\ell\le m$, factoring the difference of inverse powers yields
+\[
+ \ord_q\big(W^{-\ell}-(\zeta^j s)^{-\ell}\big)
+ \ge \ord_q(W-\zeta^j s)-(\ell+1)/e
+ \ge (N-e+1-\ell)/e\ge0.
+\]
+Modulo regular Puiseux series, therefore, the value of $f$ on the $j$-th tuple is $\sum_{\ell=1}^m a_{-\ell}(q)(\zeta^j s)^{-\ell}$. On the complete cycle all these coefficients are the same regular coefficient germs, and $\sum_j\zeta^{-j\ell}$ vanishes unless $e\mid\ell$, in which case $a_{-\ell}=0$ by construction. All other slots are regular, even if ramified. Thus the trace has no pole at any good value under every local embedding. If $n<e$, no polar cycle can occur and the conclusion holds as well.
+
+This finite-jet proof does not use a chain rule for infinite substituted series or assume that infinitely many formal-coordinate coefficients specialize simultaneously.
 
 \section{Growth contradiction}
 The function $v=Df/f$ has a pole of order $e$ at $P$, with leading coefficient $-mb(0)$. Since $f$ has no other pole, $f$ is regular on the inverse image of the affine line under the finite map $v:X\to\mathbb P^1$. Thus it is integral over $S[v]$, giving a monic equation
