@@ -1,5 +1,7 @@
 import VD.AlgebraicDependence.GrowthField
 import VD.LLD.LogDerivTwoRadius
+import VD.SMT.ProximityEstimates
+import VD.MathlibSubmitted.DivisorDeriv
 import Mathlib.FieldTheory.AlgebraicClosure
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 import Mathlib.RingTheory.Valuation.ValuationSubring
@@ -746,6 +748,44 @@ theorem valuationFuchsian_restrict
   exact valuationSubring_exists_extension (IntermediateField.inclusion hHJ).toRingHom V
 
 
+
+-- R89: combine the actual meromorphic proximity and pole counting
+-- theorems, and then the exceptional-set-free two-radius estimate.
+theorem meromorphic_characteristic_deriv_bound
+    (f : ℂ → ℂ) (hf : Meromorphic f)
+    (hnz : ∀ z, meromorphicOrderAt f z ≠ ⊤)
+    (r : ℝ) (hr : 1 ≤ r) :
+    ValueDistribution.characteristic (deriv f) ⊤ r ≤
+      2 * ValueDistribution.characteristic f ⊤ r +
+        ValueDistribution.proximity (logDeriv f) ⊤ r := by
+  have hp := ValueDistribution.proximity_deriv_top_le hf hnz
+    (by linarith : r ≠ 0)
+  have hc := congrFun (ValueDistribution.logCounting_deriv_top hf) r
+  have ht := ValueDistribution.truncatedLogCounting_le
+    (f := f) (a := (⊤ : WithTop ℂ)) hr
+  have hn := ValueDistribution.proximity_nonneg (f := f)
+    (a := (⊤ : WithTop ℂ)) r
+  simp only [Pi.add_apply] at hc
+  simp only [ValueDistribution.characteristic, Pi.add_apply]
+  linarith
+
+open scoped Real in
+theorem meromorphic_characteristic_deriv_two_radius
+    (f : ℂ → ℂ) (hf : Meromorphic f)
+    (hnz : ∀ z, meromorphicOrderAt f z ≠ ⊤) :
+    ∃ c : ℝ, 0 ≤ c ∧ ∀ r R : ℝ, 1 ≤ r → r < R →
+      ValueDistribution.characteristic (deriv f) ⊤ r ≤
+        2 * ValueDistribution.characteristic f ⊤ r +
+        c * (log⁺ (ValueDistribution.characteristic f ⊤ R) +
+          Real.log R + log⁺ (R - r)⁻¹ + 1) := by
+  obtain ⟨c, hc, h⟩ := ValueDistribution.exists_proximity_logDeriv_le hf
+  refine ⟨c, hc, ?_⟩
+  intro r R hr hR
+  have hb := meromorphic_characteristic_deriv_bound f hf hnz r hr
+  have hl := h r R hr hR
+  linarith
+
+
 end
 
 end MalmquistVD
@@ -807,3 +847,6 @@ end MalmquistVD
 
 #print axioms MalmquistVD.valuationSubring_exists_extension
 #print axioms MalmquistVD.valuationFuchsian_restrict
+
+#print axioms MalmquistVD.meromorphic_characteristic_deriv_bound
+#print axioms MalmquistVD.meromorphic_characteristic_deriv_two_radius
