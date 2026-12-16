@@ -98,7 +98,7 @@ theorem exists_nonzero_rrLaurentJet (D : FunctionField.Divisor k K) (rows : ℕ)
   have hx : ∃ f : LinearMap.ker L, f ≠ 0 := by
     by_contra! h
     have hz : Module.finrank k (LinearMap.ker L) = 0 :=
-      FiniteDimensional.finrank_zero_iff_forall_zero.mpr h
+      finrank_zero_iff_forall_zero.mpr h
     change 1 < Module.finrank k (LinearMap.ker L) at hdim
     omega
   obtain ⟨f, hf⟩ := hx
