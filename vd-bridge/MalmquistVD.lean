@@ -3,6 +3,7 @@ import VD.LLD.LogDerivTwoRadius
 import Mathlib.FieldTheory.AlgebraicClosure
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 import Mathlib.RingTheory.Valuation.ValuationSubring
+import Mathlib.RingTheory.Valuation.LocalSubring
 import Mathlib.RingTheory.AlgebraicIndependent.Basic
 import Mathlib.RingTheory.Derivation.Basic
 import Mathlib.RingTheory.Polynomial.IsIntegral
@@ -691,6 +692,59 @@ theorem log_coeff_le_root_log_sum {F : Type*} [Field F]
     _ = _ := log_gaussNorm_split_product v hv roots
 
 
+
+-- R87: general extension of valuation rings along field embeddings.
+-- Mathlib's local domination theorem supplies the actual valuation
+-- ring. Reflection of units proves equality of the restriction,
+-- eliminating the need to first construct a curve-place expansion.
+theorem valuationSubring_exists_extension
+    {K L : Type*} [Field K] [Field L]
+    (f : K →+* L) (V : ValuationSubring K) :
+    ∃ W : ValuationSubring L, W.comap f = V := by
+  let g : V.toSubring →+* L := f.comp V.toSubring.subtype
+  obtain ⟨W, hW, hlocal⟩ := IsLocalRing.exists_factor_valuationRing g
+  letI : IsLocalHom (g.codRestrict W.toSubring hW) := hlocal
+  refine ⟨W, ?_⟩
+  ext x
+  constructor
+  · intro hx
+    by_contra hn
+    have hx0 : x ≠ 0 := by
+      intro h
+      subst x
+      exact hn V.zero_mem
+    have hxi : x⁻¹ ∈ V := (V.mem_or_inv_mem x).resolve_left hn
+    let a : V.toSubring := ⟨x⁻¹, hxi⟩
+    let b : W.toSubring := ⟨f x, hx⟩
+    have hu : IsUnit ((g.codRestrict W.toSubring hW) a) := by
+      apply isUnit_iff_exists_inv.mpr
+      refine ⟨b, ?_⟩
+      apply Subtype.ext
+      change f (x⁻¹) * f x = 1
+      rw [← map_mul, inv_mul_cancel₀ hx0, map_one]
+    have ha : IsUnit a := IsUnit.of_map (g.codRestrict W.toSubring hW) hu
+    obtain ⟨a', ha'⟩ := isUnit_iff_exists_inv.mp ha
+    have hm : x⁻¹ * (a' : K) = 1 := congrArg Subtype.val ha'
+    have he : (a' : K) = x := by
+      calc
+        _ = x * (x⁻¹ * (a' : K)) := by
+          rw [← mul_assoc, mul_inv_cancel₀ hx0, one_mul]
+        _ = x := by rw [hm, mul_one]
+    exact hn (he ▸ a'.property)
+  · intro hx
+    exact hW ⟨x, hx⟩
+
+-- No place-extension hypothesis survives in this theorem.
+theorem valuationFuchsian_restrict
+    {B E : Type*} [Field B] [Field E] [Algebra B E]
+    (D : E → E) {H J : IntermediateField B E} (hHJ : H ≤ J)
+    (hH : IsDifferentialSubfield D H) (hJ : IsValuationFuchsian D J) :
+    IsValuationFuchsian D H := by
+  apply valuationFuchsian_restrict_of_place_extension D hHJ hH hJ
+  intro V _
+  exact valuationSubring_exists_extension (IntermediateField.inclusion hHJ).toRingHom V
+
+
 end
 
 end MalmquistVD
@@ -749,3 +803,6 @@ end MalmquistVD
 #print axioms MalmquistVD.log_rootMaxProduct
 #print axioms MalmquistVD.log_gaussNorm_split_product
 #print axioms MalmquistVD.log_coeff_le_root_log_sum
+
+#print axioms MalmquistVD.valuationSubring_exists_extension
+#print axioms MalmquistVD.valuationFuchsian_restrict
