@@ -13,6 +13,8 @@ logarithmic derivative estimate or the Eremenko conjecture.
 open Asymptotics Filter Set
 namespace MalmquistVD
 
+noncomputable section
+
 abbrev MerField := MeromorphicOn.functionRing ℂ ℂ Set.univ
 
 def SeqSmall (R : ℝ → ℕ → ℝ) (H : ℕ → ℝ) (u : ℝ → ℝ) : Prop :=
@@ -80,6 +82,8 @@ theorem sequentialAlgebroidField_isAlgClosure (R : ℝ → ℕ → ℝ) (H : ℕ
       (sequentialAlgebroidField R H hR hH) := by
   unfold sequentialAlgebroidField
   infer_instance
+
+end
 
 end MalmquistVD
 
