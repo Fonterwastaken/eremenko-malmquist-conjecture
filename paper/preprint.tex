@@ -10,7 +10,7 @@
 \newcommand{\ord}{\operatorname{ord}}
 \newcommand{\OO}{\mathcal O}
 \title{A proposed proof of Eremenko's generalization of Malmquist's theorem}
-\date{16 December 2026 --- R90 review draft}
+\date{16 December 2026 --- R95 review draft}
 \begin{document}
 \begin{abstract}
 We present a candidate argument for the conjecture of Eremenko dated October 5, 2026, concerning one-variable differential function fields over a growth-restricted field of algebroid functions. The argument combines descent of regular differential structures, finite-jet separation of pairwise independent conjugates, a trace cancellation on a curve, and a two-radius logarithmic derivative estimate. We give elementary replacements for the normalization theorem for derivations and the earlier model-theoretic descent and independence arguments, as well as a direct proof of the required weaker algebroid estimate. The local cancellation uses finite polar jets rather than specialization of an entire formal coordinate. This is a research draft for verification: independent review and full formal verification have not been completed.
@@ -28,6 +28,13 @@ Write $B=\{f\in K:T(r,f)=O(\phi(r))\}$, an algebraically closed differential fie
 Every finitely generated differential function field $A/B$ of transcendence degree one which embeds differentially in $K$ over $B$ contains a Fuchsian differential subfield of transcendence degree one over $B$.
 \end{theorem}
 This is the conjecture of \cite{E26}; the logarithmic-growth case is the 1941 theorem of Malmquist \cite{M41}, and the case with image in $kB$ was previously established \cite{E82}. We identify $A$ with its embedded image.
+
+The finite-generation assumption in this statement does not restrict the conclusion, even if the source's abstract transcendence-degree-one field is read without a finite-type assumption. Indeed, let $A/B$ be an arbitrary differential field of transcendence degree one, choose $x\in A$ transcendental over $B$, and put $y=Dx$ and $C=B(x,y)$. Then $C/B(x)$ is finite and $D(B(x))\subset C$ by the rational quotient rule. Let $P(Y)\in B(x)[Y]$ be the monic minimal polynomial of $y$. Differentiating $P(y)=0$ in $A$ gives
+\[
+ P_Y(y)Dy=-\sum_i D(a_i)y^i,\qquad P(Y)=\sum_i a_iY^i.
+\]
+Separability gives $P_Y(y)\ne0$, while each $D(a_i)$ belongs to $C$. Thus $Dy\in C$, and the quotient rule shows $D(C)\subseteq C$. Consequently $C$ is a finitely generated differential function field of transcendence degree one over $B$ contained in $A$. Applying the stated theorem to $C$ would give the required Fuchsian subfield inside $A$. This reduction also covers the case $y\in B(x)$.
+
 
 Write $T_m$ for the ordinary projective meromorphic characteristic. For a monic minimal polynomial $P_f=X^v+\sum_{i<v}a_iX^i$, define the continuous nondecreasing scale $T(r,f)=1+\sum_{i<v}T_m(r,a_i)$. Eremenko's Proposition 1 identifies $B$ as the relative algebraic closure of $k_\phi$ in $K$, and $k_\phi$ is relatively algebraically closed in $k$ by the ordinary monic root bound. Hence $f\in B$ if and only if $T(r,f)=O(\phi(r))$. Indeed the minimal coefficients of an element algebraic over $k_\phi$ are integral over $k_\phi$ (as coefficients of a monic factor of its minimal polynomial after extending scalars), and they belong to $k$. Conversely its monic polynomial witnesses algebraicity over $k_\phi$. We use only two-sided comparison with the normalized root characteristic $T_N=m+N$, not exact equality with an entire coefficient-vector characteristic. The origin term of $N$ is included with factor $1/v$. For clarity we use a local-root formulation, avoiding construction of a global branched analytic cover. At each $a\in\C$ embed $k$ into $\C((q))$ by Laurent expansion, where $q=z-a$. Its algebraic closure is the Puiseux field by Newton--Puiseux, with normalized valuation $\ord_q(q)=1$. For $f$ of degree $v$ over $k$, define
 \[
