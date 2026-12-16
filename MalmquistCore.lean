@@ -216,6 +216,30 @@ theorem monic_competing_term {R G : Type*} [Ring R]
   rw [hpoly, v.map_zero] at heq
   exact hx heq.symm
 
+
+-- Actual differential-field algebra, not a surrogate arithmetic statement:
+-- automorphisms of a separable differential algebra commute with D.
+theorem differential_automorphism_commutes
+    {B E : Type*} [Field B] [Field E]
+    [Differential B] [Differential E] [Algebra B E]
+    [DifferentialAlgebra B E] [Algebra.IsSeparable B E]
+    (sigma : E ≃ₐ[B] E) (x : E) :
+    sigma (Differential.deriv x) = Differential.deriv (sigma x) :=
+  Differential.algEquiv_deriv' sigma x
+
+-- In particular, the actual intermediate field of fixed points is
+-- stable under the differential structure on E.
+theorem differential_fixedField_stable
+    {B E : Type*} [Field B] [Field E]
+    [Differential B] [Differential E] [Algebra B E]
+    [DifferentialAlgebra B E] [Algebra.IsSeparable B E]
+    (G : Subgroup (E ≃ₐ[B] E)) (x : E)
+    (hx : x ∈ IntermediateField.fixedField G) :
+    Differential.deriv x ∈ IntermediateField.fixedField G := by
+  rw [IntermediateField.mem_fixedField_iff] at hx ⊢
+  intro sigma hs
+  rw [differential_automorphism_commutes sigma x, hx sigma hs]
+
 end MalmquistCore
 
 #print axioms MalmquistCore.monic_pole_bound
@@ -234,3 +258,6 @@ end MalmquistCore
 
 #print axioms MalmquistCore.good_radius_transfer
 #print axioms MalmquistCore.monic_competing_term
+
+#print axioms MalmquistCore.differential_automorphism_commutes
+#print axioms MalmquistCore.differential_fixedField_stable
