@@ -10,10 +10,10 @@
 \newcommand{\ord}{\operatorname{ord}}
 \newcommand{\OO}{\mathcal O}
 \title{A proposed proof of Eremenko's generalization of Malmquist's theorem}
-\date{16 December 2026 --- R22 review draft}
+\date{16 December 2026 --- R31 review draft}
 \begin{document}
 \begin{abstract}
-We present a candidate argument for the conjecture of Eremenko dated October 5, 2026, concerning one-variable differential function fields over a growth-restricted field of algebroid functions. The argument combines descent of regular differential structures, the order-one dichotomy in differentially closed fields, symmetric cancellation on a product of curves, and Valiron's logarithmic derivative estimate. This is a research draft for verification: independent review and full formal verification have not been completed.
+We present a candidate argument for the conjecture of Eremenko dated October 5, 2026, concerning one-variable differential function fields over a growth-restricted field of algebroid functions. The argument combines descent of regular differential structures, the order-one dichotomy in differentially closed fields, symmetric cancellation on a product of curves, and a two-radius logarithmic derivative estimate. We give elementary replacements for the normalization theorem for derivations, Riemann--Roch, and the differential-model-theoretic base descent, as well as a direct proof of the required weaker algebroid estimate. This is a research draft for verification: independent review and full formal verification have not been completed.
 \end{abstract}
 \maketitle
 
@@ -29,16 +29,68 @@ Every finitely generated differential function field $A/B$ of transcendence degr
 \end{theorem}
 This is the conjecture of \cite{E26}; the logarithmic-growth case is the 1941 theorem of Malmquist \cite{M41}, and the case with image in $kB$ was previously established \cite{E82}. We identify $A$ with its embedded image.
 
-Throughout, for an algebroid function of degree $v$ over $k$, use its coefficient-vector projective characteristic divided by $v$ as a continuous nondecreasing representative $T$. Valiron's Theorem I \cite{V31} identifies this, up to a bounded term, with the sheet-averaged characteristic $T_N=m+N$. In $N$, the origin term is included with the same factor $1/v$. Passing to a common finite cover preserves $m$ and $N$: integration is averaged over sheets, and pullback of a pole divisor multiplies total multiplicities by the cover degree. At a local parameter $q=z-z_0$, the valuation of a branch is normalized by $\ord_q(q)=1$. Summing these normalized valuations over sheets and dividing by the cover degree is exactly the normalized pole count. In particular all $k$-conjugates of an element have the same characteristic up to bounded normalization terms.
+Throughout, write $T$ for the projective coefficient characteristic of the primitive entire polynomial defining the algebroid function, divided by its degree $v$ over $k$. This harmless degree normalization gives a continuous nondecreasing function. We use its equality, up to a bounded term, with the sheet-averaged characteristic $T_N=m+N$, proved below. The origin term is included with factor $1/v$. Passing to a common finite cover preserves $m$ and $N$: integration is averaged over sheets, and pullback of a pole divisor multiplies total multiplicities by the cover degree. At a local parameter $q=z-z_0$, valuations are normalized by $\ord_q(q)=1$. All $k$-conjugates of an element have the same characteristic.
 
-For a monic minimal polynomial $X^v+\sum_{i<v} a_i X^i$, elementary symmetric functions and the usual sum/product bounds imply $T(a_i)=O(T(f)+1)$. The reverse bound $T(f)\leq\sum_i T(a_i)+O(1)$ follows by the archimedean root bound and, at poles, the fact that a vanishing sum cannot have a unique term of minimum valuation. Thus every nonconstant $f$ has at least logarithmic growth. If $f$ is transcendental over $\C(z)$, one coefficient $a_i$ is transcendental meromorphic; convexity of $T(a_i)$ in $\log r$ and the rational-function criterion give $T(f)/\log r\to\infty$.
+\begin{lemma}[Characteristic normalization]
+The degree-normalized coefficient characteristic agrees with $T_N$ up to $O_f(1)$. For the monic minimal polynomial $X^v+\sum_{i<v}a_iX^i$ one has
+\[
+ T(r,a_i)\le vT(r,f)+O_f(1),\qquad
+ T(r,f)\le \sum_{i<v}T(r,a_i)+O_f(1).
+\]
+\end{lemma}
+\begin{proof}
+Represent the polynomial by entire coefficients $A_0,\ldots,A_v$ with no common zero. At a fixed ordinary $z$, its Mahler measure in the polynomial variable is $|A_v|\prod_j\max(1,|f_j|)$ by Jensen's formula. This measure is at most the Euclidean coefficient norm (concavity of log and Parseval), while each coefficient is at most the appropriate binomial multiple of the measure. Thus
+\[
+ \log\|A\|_2=\log|A_v|+\sum_j\log^+|f_j|+O_v(1).
+\]
+At a finite base point use the normalized Puiseux valuation. The minimum coefficient valuation of the primitive polynomial is zero. The polynomial Gauss valuation is additive on products: scale each polynomial by a coefficient of minimal valuation and use that the product of their nonzero residue polynomials is nonzero. Applying this to the linear factorization gives
+\[
+ \ord_q A_v=-\sum_j\min(0,\ord_q f_j).
+\]
+The right side counts each pole with its local uniformizer multiplicity, since $e$ sheets of a pole of order $m$ and ramification index $e$ each contribute $m/e$. Jensen's formula for the entire leading coefficient now yields the claimed equivalence, including the origin term. The two monic coefficient estimates follow by the elementary symmetric expressions on a common cover and the monic root bound, respectively. At poles the latter follows because the monic term cannot have unique minimum valuation.
+\end{proof}
+Thus every nonconstant $f$ has at least logarithmic growth. If $f$ is transcendental over $\C(z)$, one coefficient $a_i$ is transcendental meromorphic; convexity of its characteristic in $\log r$ and the rational-function criterion give $T(r,f)/\log r\to\infty$.
+
+\begin{lemma}[Two-radius logarithmic derivative estimate]\label{lem:lld}
+For a fixed nonzero algebroid function $f$ there is $C_f>0$ such that, for $1<r<R$,
+\[
+ m(r,Df/f)\le C_f\left(1+\log(1+T(R,f))+\log R+
+                  \log\frac{R}{R-r}\right).
+\]
+\end{lemma}
+\begin{proof}
+This weaker form of Valiron's estimate \cite{V31} has a direct elementary proof. Write $h=R-r>0$. Let $\mathcal A$ contain the nonzero meromorphic coefficients of the monic polynomial for $f$ and its reciprocal, its nonzero discriminant, and their reciprocals. By the preceding lemma and characteristic inequalities, $T(R,a)=O_f(1+T(R,f))$ for each $a\in\mathcal A$. Choose $\rho\in(r+h/2,r+3h/4)$ avoiding all their zeros and poles on its boundary. Let $E$ be their distinct zeros and poles in the disk of radius $\rho$. By the integrated counting estimates (with the origin term, since $\rho>1$), the number of these points, even counted with their divisor multiplicities, is at most
+\[
+ C_f(R/h)(1+T(R,f)),
+\]
+using $\log(R/\rho)\ge h/(4R)$. In particular all zeros, poles and branch values of $f$ in the disk are included in $E$.
+
+For $|z|=r$, $z\notin E$, set $\delta=\min(1,h/8,\operatorname{dist}(z,E)/4)$, with the distance to the empty set infinite. Each branch of $f$ is holomorphic and nonvanishing on the disk of radius $2\delta$ about $z$, by the simple-root condition and simple connectivity. For $|w-z|\le\delta$, the ordinary meromorphic Poisson--Jensen formula on the disk of radius $\rho$ gives
+\[
+ \log^+|a(w)|\le C_f(R/h)(1+T(R,f))(1+\log(2R/\delta)).
+\]
+Indeed the positive part of the boundary logarithm contributes at most $(\rho+|w|)/(\rho-|w|)$ times its mean, and each pole at $b$ contributes at most $\log^+(2R/|w-b|)$, with $|w-b|\ge3\delta$; the zero terms can be discarded. The monic root bounds for $f$ and $1/f$ give the same estimate, up to constants, for $|\log|f_j(w)||$ on each branch. The gradient estimate for harmonic functions on a disk, applied to this log modulus, yields
+\[
+ |Df_j(z)/f_j(z)|\le
+ (C_f/\delta)(R/h)(1+T(R,f))(1+\log(2R/\delta)).
+\]
+Taking positive logs gives the desired right side plus $O_f(\log(1/\delta))$.
+
+For $\alpha=1/2$, the circle average of $|re^{i\theta}-b|^{-\alpha}$ is bounded uniformly in $r>1$ and $b\in\C$: rotate $b$ onto the real axis and use $|re^{i\theta}-|b||\ge r|\sin\theta|$. Concavity of log then bounds the mean of $\log^+(1/\operatorname{dist}(z,E))$ by $\alpha^{-1}\log(1+C\#E)$. The definition of $\delta$ bounds the mean of $\log(1/\delta)$ by this term plus $\log 4+\log^+(8/h)$. The counting estimate absorbs both into the asserted bound. The finitely many exceptional points on the circle have measure zero, and all estimates are integrable. Average over the branches to conclude.
+\end{proof}
 
 \section{Descent of Fuchsian fields}
 \begin{lemma}
 Over any algebraically closed differential field of characteristic zero, the Fuchsian subfields of transcendence degree one in a fixed differential function field are closed under finite composita and restriction to intermediate differential function fields of transcendence degree one.
 \end{lemma}
 \begin{proof}
-For restriction, extend a place of the smaller field to the larger field and intersect its stable valuation ring with the smaller field. For composita, let $J=H_1H_2$, with $H_i$ Fuchsian, and fix any place of $J$. Choose affine neighborhoods of its images on the projective curves of $H_i$. Their coordinate rings $R_i$ are stable under $D$, as they are intersections of stable local rings. The ring generated by $R_1,R_2$ in $J$ is a finitely generated stable domain with fraction field $J$. Seidenberg's theorem \cite{S66} implies that its normalization in $J$ is stable under $D$. It has a center of the chosen place, since the valuation ring contains the original ring and is integrally closed. The localization of this normal affine curve at the center is the given local ring, and localization preserves stability. This proves the claim at every place.
+For restriction, extend a place of the smaller field to the larger field and intersect its stable valuation ring with the smaller field. For composita, use the following local argument, which replaces Seidenberg's general integral-closure theorem \cite{S66} in dimension one.
+
+Let $F/B$ be a curve function field, $P$ a place, and $t$ a uniformizer. If a derivation is not regular at $P$, then $Dt=t^{1-e}b(t)$, where $e\ge2$ and $b$ is a unit. On $B((t))$ the derivation is coefficient differentiation plus $Dt\,\partial_t$ (it agrees on $F$ by uniqueness of the algebraic extension from $B(t)$). For a nonzero function of order $m\ne0$, its derivative has order $m-e$, because its leading coefficient is multiplied by the nonzero integer $m$ and by $b(0)$; coefficient differentiation cannot cancel a term of strictly smaller order.
+
+Suppose a stable subring $R\subseteq\OO_P$ has fraction field $F$. If a nonzero element of $R$ has order $m\ge0$ not divisible by $e$, successive derivatives have orders $m-e,m-2e,\ldots$ until the first negative order, contradicting stability. Hence every nonzero element of $R$ has order divisible by $e$, as does every quotient. This contradicts the existence of the uniformizer of order one. Therefore the derivation must be regular at $P$.
+
+Now, for $F=H_1H_2$ with both $H_i$ Fuchsian, at any place $P$ the intersections $H_i\cap\OO_P$ are stable valuation rings with fraction fields $H_i$. The subring they generate lies inside $\OO_P$, is stable, and has fraction field $F$. The local argument proves regularity at every $P$.
 \end{proof}
 If a Fuchsian subfield exists, choose one of smallest index in the ambient field. The compositum assertion shows that it contains every other one; thus there is a unique largest such field.
 \begin{lemma}[Finite descent]
@@ -51,9 +103,13 @@ In a finite normal closure $N/A$, the largest Fuchsian subfield $H$ is preserved
 Let $B\subseteq S$ be algebraically closed differential fields, and $X/B$ a smooth projective curve with a rational differential structure. If $S(X)$ contains a Fuchsian subfield over $S$, then $B(X)$ contains one over $B$.
 \end{lemma}
 \begin{proof}
-Work in a sufficiently saturated differentially closed field $\Omega$ containing $S$. A regular differential structure remains regular under base extension, by the product rule on affine coordinate rings. The largest Fuchsian subfield $H$ of $\Omega(X)$ is consequently defined and invariant under all differential automorphisms of $\Omega/B$. Let $X_\Omega\to Y$ be its finite morphism of smooth projective curves. The reduced fiber relation $R=(X_\Omega\times_Y X_\Omega)_{\mathrm{red}}$ is invariant under these automorphisms. In a projective embedding over $B$, each graded piece of its ideal has a canonical row-reduced matrix. Its entries lie in $\operatorname{dcl}_{\mathrm{DCF}_0}(B)=B$, using the description of model-theoretic algebraic closure in $\mathrm{DCF}_0$ and the algebraic closedness of $B$. Therefore $R$ descends to $B$.
+Among all algebraically closed differential extensions $E/B$ with a Fuchsian subfield $H\subseteq E(X)$ of transcendence degree one, minimize the positive integer $[E(X):H]=m$. This set of indices is nonempty by hypothesis. Choose a witnessing $E,H$. Under any algebraically closed differential base extension of $E$, its Fuchsian structure persists by the product rule on affine coordinate rings, and the finite curve morphism defining it retains degree $m$. Closure under composita and the global minimality of $m$ show that the scalar extension of $H$ is the unique largest Fuchsian subfield in every such extension.
 
-Fix a positive-degree divisor $E$ on $X$ over $B$. For some $m$, a nonconstant member of $H$ is expressible as $a/b$ with $a,b\in L(mE_\Omega)$, by Riemann--Roch applied to $mE_\Omega$ minus its pole divisor. The equality $a(P)b(Q)=a(Q)b(P)$ on $R$ is a finite polynomial system over $B$ on the coefficients of the two sections; it expresses vanishing in the finite-dimensional image of their tensor space in the sections on $R$. Nonproportionality is expressed by the nonvanishing of a minor. The system has a solution over $\Omega$ and hence over the algebraically closed field $B$. By separability, a function constant on the reduced generic fiber relation belongs to the target function field (all its conjugates agree). It follows that $H_0=H\cap B(X)$ has transcendence degree one and is differential. Each place of $H_0$ extends to a place of $\Omega H_0$ trivial on $\Omega$ by base change of its geometric point, and then to $H$ by a finite extension. Restriction of its stable valuation ring proves the Fuchsian condition for $H_0$.
+Form the domain $E\otimes_B E$ with the tensor-product derivation and let $\Omega$ be an algebraic closure of its fraction field, carrying the unique extended derivation. It is a domain because $B$ is algebraically closed: finitely generated integral $B$-algebras are geometrically integral, and tensoring vector-space injections over $B$ is injective. The two embedded copies $E_1,E_2$ of $E$ intersect in $B$. Indeed equality $a\otimes1=1\otimes b$ in the fraction field is equality already in the tensor product; if $a\notin B$, apply a $B$-linear functional taking $1$ to zero and $a$ to one in the first factor to contradict the equality.
+
+The two copies of $H$ after scalar extension to $\Omega$ coincide by their unique maximality. Their reduced fiber relations on $X_{E_i}\times X_{E_i}$ consequently coincide over $\Omega$. Reducedness survives scalar extension in characteristic zero. In a projective embedding defined over $B$, the canonical row-reduced matrix of each homogeneous ideal piece has entries both in $E_1$ and in $E_2$, hence in $B$. Thus the reduced relation descends to $B$.
+
+Choose a nonempty affine open $U$ of $X$ over $B$. A nonconstant member of the common maximal field over $\Omega$ is a ratio $a/b$ of elements of $\Omega[U]$. Both are in the scalar extension of a finite-dimensional $B$-subspace $V$ of $B[U]$. The cross-product $a(P)b(Q)-a(Q)b(P)$ vanishes on the reduced fiber relation restricted to $U\times U$. Indeed a finite morphism between smooth integral curves is flat (finite torsion-free local modules over DVRs are free), so every component of its fiber relation dominates either factor, and equality of the ratios on the generic fiber extends by cross-multiplication. Vanishing is a finite polynomial system over $B$, by restriction of $V\otimes_B V$ to the coordinate algebra of the descended relation. Nonproportionality is expressed by the nonvanishing of a minor. The system has a solution over $\Omega$ and hence over the algebraically closed field $B$. By separability, equality on generic fibers identifies the subfield. Thus the intersection of the common maximal field with $B(X)$ has transcendence degree one, is finitely generated (being intermediate in a finite extension of $B(h)$ for a nonconstant member $h$), and is differential. Each place extends first by base change of its geometric point to $\Omega$ and then by the finite field extension to the maximal field. Its valuation ring is the intersection of the latter stable valuation ring with the descended field. It is stable, as required.
 \end{proof}
 
 \section{A sequential small field}
@@ -73,12 +129,7 @@ Write $R_j(c)=r_j+c/H_j$ for $0\le c<1$ and define
 \[
  S=\{f\in K:T(R_j(c),f)=o(H_j)\ \text{for every fixed }c\in[0,1)\}.
 \]
-Characteristic inequalities and the monic root bound make $S$ an algebraically closed field; it contains $B$ by the growth condition and contains $z$ but not $x$. Valiron's estimates (20), (21) in \cite{V31}, for $1<r<R$ and a fixed nonzero algebroid function $f$ of degree $v$, state
-\begin{align*}
- m(r,Df/f)&\le 10\log^+T_N(R,f)+12\log^+\frac{R}{R-r}+O_f(1),\\
- T_N(r,Df)&\le 2v T_N(r,f)+m(r,Df/f)+O_f(1).
-\end{align*}
-Apply them between $R_j(c)$ and $R_j(c')$ with $c<c'<1$. The logarithmic error is $O(\log r_j+\log H_j)=o(H_j)$. Thus $S$ is closed under $D$ (constants are handled directly). Alternatively, the derivative bound for multivalued functions is unnecessary for this closure step: put $S_0=S\cap k$. The symmetric coefficient bounds for a minimal polynomial over $k$ show that $S$ is exactly the relative algebraic closure of $S_0$ in $K$. For the meromorphic functions of $S_0$, the ordinary logarithmic derivative estimate and $N(r,Df)\le 2N(r,f)+O(1)$ imply $D S_0\subset S_0$ at the same pairs of radii. If $P\in S_0[X]$ is the monic minimal polynomial of $f\in S$, then separability gives $P_X(f)\ne0$, and differentiation gives $Df=-(D_{\mathrm{coeff}}P)(f)/P_X(f)\in S$. This proves the claimed differential closure using only the ordinary derivative bound; Valiron's algebroid logarithmic derivative estimate is still essential in the final proximity argument. Every element algebraic over $S(x)$ has $T(R_j(c),f)=O(H_j)$ by the monic root bound. Since $x$ is transcendental over $S$, $SA$ is the base change of $A$ and remains a counterexample by base descent.
+Characteristic inequalities and the monic root bound make $S$ an algebraically closed field; it contains $B$ by the growth condition and contains $z$ but not $x$. Put $S_0=S\cap k$. By the monic coefficient estimates in both directions, $S$ is the relative algebraic closure of $S_0$ in $K$. For a nonzero meromorphic function $f\in S_0$, apply Lemma~\ref{lem:lld} between $R_j(c)$ and $R_j(c')$, with $c<c'<1$. The error is $O(\log r_j+\log H_j)=o(H_j)$, since $T(R_j(c'),f)=o(H_j)$. The ordinary pole-order bound $N(r,Df)\le 2N(r,f)$ for $r>1$ and the inequality $m(r,Df)\le m(r,f)+m(r,Df/f)$ prove $Df\in S_0$; zero and constants are immediate. For $f\in S$ with minimal polynomial $P\in S_0[X]$, separability and differentiation give $Df=-(D_{\mathrm{coeff}}P)(f)/P_X(f)\in S$. Thus $S$ is closed under $D$. Every element algebraic over $S(x)$ has $T(R_j(c),f)=O(H_j)$ by the monic root bound. Since $x$ is transcendental over $S$, $SA$ is the base change of $A$ and remains a counterexample by base descent.
 
 \section{Minimal conjugate degree}
 Put $L=kS$ and let $M$ be the relative algebraic closure of $S(x)$ in $K$. Choose, among counterexamples $C/S$ in $M$, one minimizing $n=[LC:L]$. This positive integer is finite since $C$ is finitely generated and $K/L$ is algebraic. Let $X/S$ have function field $C$ and let $p_1,\ldots,p_n$ be its generic-point tuples under the distinct $L$-embeddings of $LC$ into its finite normal closure $N/L$. Write $C_i=S(p_i)$.
@@ -109,7 +160,7 @@ If a tuple specializes to $P$, then $t(q)$ has positive valuation. The completed
 Since $W$ is an invertible formal coordinate, there are exactly $e$ possible distinct germs through $P$, with $W=\zeta^i q^{1/e}$ for $i=0,\ldots,e-1$ and $\zeta$ a primitive $e$-th root of unity. The local monodromy acts transitively on them, so either no conjugate tuple hits $P$, or exactly one full cycle of $e$ distinct tuples does. No convergence of $W$ is assumed.
 
 \section{Symmetric cancellation}
-By Riemann--Roch choose a nonconstant $f\in S(X)$ whose only pole is $P$, of order $m>0$. For a positive integer $k_0$, set $V=\langle 1,f,\ldots,f^{k_0}\rangle_S$, of dimension $d=k_0+1$. The tensor product of $n$ copies embeds into $S(X^n)$ because the map to $(\mathbb P^1)^n$ defined by $f$ on each factor is dominant. Its symmetric subspace $U$ has dimension $\binom{d+n-1}{n}$.
+We first construct a nonconstant function with its only pole at $P$, without Riemann--Roch. Choose a local uniformizer $t$ and put $z_*=1/t\in S(X)$. Write $d_*=[S(X):S(z_*)]$. The integral closure of $S[z_*]$ in $S(X)$ is a finite free module of rank $d_*$. For completeness, choose a field basis consisting of integral elements by clearing denominators in their minimal equations. The trace pairing is nondegenerate by separability. The integral closure lies in the module spanned by the trace-dual basis over $S[z_*]$, because the trace of an integral element times an integral basis element is integral and belongs to the integrally closed base ring. Hence it is finite, torsion-free, and free over the PID $S[z_*]$. For a module basis $u_1,\ldots,u_{d_*}$ consider the span of $z_*^ju_i$ for $0\le j\le l$, of dimension $d_*(l+1)$. Its poles are confined to points $Q$ above infinity, with orders at most $le_Q+C_Q$, where $e_Q$ is the pole order of $z_*$ and $C_Q$ bounds the pole orders of the basis functions. Imposing regularity at all such points except $P$ gives at most $\sum_{Q\ne P}(le_Q+C_Q)$ linear conditions. The degree equality $\sum_Q e_Q=d_*$ (residue fields equal $S$) leaves dimension at least $le_P+d_*-\sum_{Q\ne P}C_Q$, tending to infinity. Thus we can choose a nonconstant $f$ with no poles except at $P$; a nonconstant function has some pole on a projective curve. Denote its pole order by $m>0$. For a positive integer $k_0$, set $V=\langle 1,f,\ldots,f^{k_0}\rangle_S$, of dimension $d=k_0+1$. The tensor product of $n$ copies embeds into $S(X^n)$ because the map to $(\mathbb P^1)^n$ defined by $f$ on each factor is dominant. Its symmetric subspace $U$ has dimension $\binom{d+n-1}{n}$.
 
 If $n\ge e$, substitute $W_i=\zeta^{i-1}s$ in the first $e$ slots. The resulting Laurent expansion has lowest possible exponent $-emk_0$, and symmetry under cyclic permutation implies invariance under $s\mapsto\zeta s$. Only exponents divisible by $e$ occur. Each of the at most $mk_0$ negative coefficients is in the tensor product of the remaining $n-e$ copies of $V$. Vanishing of all these coefficients imposes at most $mk_0d^{n-e}$ linear conditions. For $d\ge n!(m+2)$ the kernel dimension is at least
 \[
@@ -125,7 +176,7 @@ The function $v=Df/f$ has a pole of order $e$ at $P$, with leading coefficient $
 \[
  f^a+\sum_{i<a} B_i(v)f^i=0,\qquad B_i\in S[T].
 \]
-Include its finitely many coefficients in the small list. For each conjugate $p_l$, the characteristic of $f(p_l)$ is $O(H_j)$ at every $R_j(c)$, by algebraicity for $l=1$ and conjugacy over $k$ otherwise. Evaluating the monic equation and using the root proximity bound and Valiron (20) gives
+Include its finitely many coefficients in the small list. For each conjugate $p_l$, the characteristic of $f(p_l)$ is $O(H_j)$ at every $R_j(c)$, by algebraicity for $l=1$ and conjugacy over $k$ otherwise. Evaluating the monic equation and using the root proximity bound and Lemma~\ref{lem:lld} gives
 \[
  m(R_j(c),f(p_l))
  \le O(m(R_j(c),v(p_l)))+
@@ -147,8 +198,15 @@ Here $\ord^-=\max(0,-\ord)$, and the sum can include all nonzero coefficients. T
 \]
 The term at the origin is harmless since $\log r_j=o(H_j)$. Both estimates hold for each fixed $0\le c<1$, hence $u\in S$ by definition. This contradicts joint independence and completes the proposed argument.
 
+\begin{theorem}[Low conjugate degree; classical special case]
+Under the hypotheses of the target theorem, if $[kBA:kB]\le2$, the argument above does not require the order-one dichotomy.
+\end{theorem}
+\begin{proof}
+Extension of the coefficient field from $kB$ to $kS$ cannot increase the finite degree of the compositum. The minimal counterexample therefore has $n\le2$. Pairwise independence from the fixed-field argument already implies joint independence for at most two tuples. All subsequent local and analytic arguments remain unchanged.
+\end{proof}
+
 \section*{Verification and disclosure}
-The repository contains expanded technical notes, exact finite cancellation examples and partial Lean code for arithmetic, linear algebra, real analysis, valuations and differential field algebra. The R19 core passed CI and its axiom audit; subsequent extensions are checked separately by their own CI runs. The full analytic and model-theoretic proof has not been formalized. The argument was developed with AI assistance; final author attribution, independent expert review, and priority checks remain outstanding. This draft must not be represented as an independently verified solution. In particular a successful Lean run of the limited core cannot certify this theorem. No journal or preprint-server submission has been made.
+The repository contains expanded technical notes, exact finite cancellation examples and partial Lean code for arithmetic, linear algebra, real analysis, valuations and differential field algebra. The R22 core passed CI and its axiom audit; subsequent extensions and the separate ProjectVD bridge are checked by their own runs. The bridge concerns the ordinary meromorphic growth field, not the multivalued logarithmic derivative estimate. The present draft gives direct replacements for several classical dependencies but still uses Hrushovski's order-one dichotomy in the unrestricted case. The full analytic and model-theoretic proof has not been formalized. The argument was developed with AI assistance; final author attribution, independent expert review, and priority checks remain outstanding. This draft must not be represented as an independently verified solution. In particular a successful Lean run of the limited core cannot certify this theorem. No journal or preprint-server submission has been made.
 
 \begin{thebibliography}{99}
 \bibitem{E26} A. Eremenko, \emph{A generalization of Malmquist's Theorem of 1941}, October 5, 2026, \url{https://www.math.purdue.edu/~eremenko/dvi/malm1.pdf}.
