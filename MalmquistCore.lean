@@ -593,7 +593,12 @@ theorem laurent_cyclic_trace_regular {F : Type*} [Field F]
     rw [HahnSeries.coeff_sum]
     simp only [laurentRotate_coeff]
     have hpow (j : ℕ) : (zeta ^ j) ^ nu = (zeta ^ nu) ^ j := by
-      rw [← zpow_natCast, zpow_mul, ← zpow_natCast, zpow_mul, mul_comm]
+      calc
+        (zeta ^ j) ^ nu = (zeta ^ (j : ℤ)) ^ nu := by simp
+        _ = zeta ^ ((j : ℤ) * nu) := by rw [zpow_mul]
+        _ = zeta ^ (nu * (j : ℤ)) := by rw [mul_comm (j : ℤ)]
+        _ = (zeta ^ nu) ^ (j : ℤ) := by rw [zpow_mul]
+        _ = (zeta ^ nu) ^ j := by simp
     simp only [hpow]
     exact primitive_root_trace_coeff_zero hroot he nu (f.coeff nu) (hvanish nu hn)
   by_contra! h
