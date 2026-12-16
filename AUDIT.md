@@ -1,4 +1,4 @@
-# R55 publication gates — 16 December 2026
+# R63 publication gates — 16 December 2026
 
 **Candidate full classical argument; not a verified solution.** Internal mathematical audit, not an independent referee report.
 
@@ -72,3 +72,13 @@ The external projects have substantive proof code, but our imported proofs and n
 - [R54 full integration experiment 49774986492](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49774986492): in progress, no compatibility claim.
 
 The exact EremenkoTarget is still a definition with no proof. Independent review and priority verification remain outstanding. R51 is a candidate classical proof for expert review, not a certified breakthrough. No external submission has been made.
+
+## Current R63 checkpoint (supersedes prior status notes)
+
+- [R62 finite-jet specialization](paper/R62-finite-jet-specialization.md) and [consolidated manuscript](paper/preprint.tex): finite polynomial primitive and root; no infinite-series specialization. PDF run [49783962013](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49783962013) in progress at last check.
+- [R55 ProjectVD](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49775205728) passed, including the split-product Gauss norm identity.
+- [R60 ProjectVD](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49783493567) failed on concrete differential field elaboration. Generic algebraic extension derivation and actual meromorphic valuation printed standard axioms only. R63 corrections submitted, not yet verified.
+- [R56 unified build](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49782711682) failed on missing lemmas in the selected Mathlib revision; [R61 build](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49783706158) uses the ProjectVD 4.36 manifest pin and remains in progress at last check.
+- [R63 verification and remaining obligations](paper/R63-verification.md).
+
+Full EremenkoTarget remains unproved in Lean. No breakthrough announcement, independent review, priority determination or external submission has been completed.
