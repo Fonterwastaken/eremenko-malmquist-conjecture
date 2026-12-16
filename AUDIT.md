@@ -1,4 +1,4 @@
-# R18 publication gates — 16 December 2026
+# R23 publication gates — 16 December 2026
 
 **Candidate classical argument; not a verified solution.** The following records an internal adversarial audit, not a referee report.
 
@@ -6,15 +6,15 @@
 | --- | --- |
 | Exact problem statement and scope | checked against Eremenko pp. 3–4 |
 | Valiron (20) and (21) | checked against original pp. 29–30 |
-| Characteristic normalization and small-field construction | expanded in R16 |
+| Characteristic normalization and small-field construction | expanded in R16, compactness proof and alternate differential closure added in R22 |
 | Fuchsian compositum/finite descent | argument supplied; external review outstanding |
 | DCF0 base descent | argument supplied; external review outstanding |
 | Order-one dichotomy and witness | source checked; application supplied; external review outstanding |
 | Minimal conjugate degree | argument supplied; external review outstanding |
-| Puiseux specialization and exceptional poles | expanded in R16; external review outstanding |
+| Puiseux specialization and exceptional poles | expanded in R16/R23; entire formal coordinate over finite cover explained; external review outstanding |
 | Symmetric cancellation | dimension proof, exact constructive cases and partial Lean source |
 | Local Python regression | R14 1386 cases, R15 1320 cases, R17 five constructive cases passed |
-| Lean compilation and axiom checks | check current GitHub Actions; no green run asserted here |
+| Lean compilation and axiom checks | R19 eight named theorems verified, run 49739234114; R22 extension awaiting its separate CI result |
 | Full conjecture in Lean | not formalized |
 | Independent specialist review | not completed |
 | Priority / original 1941 full-text comparison | not completed |
@@ -31,3 +31,5 @@
 6. Compare the method with the original 1941 paper and subsequent research.
 
 Do not infer the conjecture from the Lean arithmetic/linear-algebra checks. A successful CI run is a necessary reproducibility step for those fragments, not sufficient for a mathematical publication claim.
+
+R22 consolidated LaTeX PDF built successfully in run 49740345603. See `paper/R23-proof-audit.md` for the latest internal audit. Full original 1941 text still unavailable after DOI, archive, Springer and Project Euclid attempts.
