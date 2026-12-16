@@ -71,7 +71,7 @@ def rrLaurentJetMap (D : FunctionField.Divisor k K) (rows : ℕ)
     funext i
     change ((expansion i).toLinearMap (c • (f : K))).coeff (exponent i) =
       c • ((expansion i).toLinearMap (f : K)).coeff (exponent i)
-    rw [map_smul, HahnSeries.coeff_smul]
+    rw [(expansion i).toLinearMap.map_smul, HahnSeries.coeff_smul]
 
 theorem rrLaurentJetMap_kernel (D : FunctionField.Divisor k K) (rows : ℕ)
     (expansion : Fin rows → K →ₐ[k] LaurentSeries k)
@@ -83,6 +83,7 @@ theorem rrLaurentJetMap_kernel (D : FunctionField.Divisor k K) (rows : ℕ)
 
 -- The kernel bound produces an actual nonzero rational function
 -- satisfying all the given Laurent/Taylor coefficient constraints.
+set_option maxHeartbeats 1000000 in
 theorem exists_nonzero_rrLaurentJet (D : FunctionField.Divisor k K) (rows : ℕ)
     (expansion : Fin rows → K →ₐ[k] LaurentSeries k)
     (exponent : Fin rows → ℤ)
@@ -97,9 +98,15 @@ theorem exists_nonzero_rrLaurentJet (D : FunctionField.Divisor k K) (rows : ℕ)
   have hdim := rrLaurentJetMap_kernel k K D rows expansion exponent hD
   have hx : ∃ f : LinearMap.ker L, f ≠ 0 := by
     by_contra! h
-    have hz : Module.finrank k (LinearMap.ker L) = 0 :=
-      finrank_zero_iff_forall_zero.mpr h
+    have hker : LinearMap.ker L = ⊥ := by
+      apply le_antisymm
+      · intro x hx
+        have hzero := h (⟨x, hx⟩ : LinearMap.ker L)
+        have hval : x = 0 := congrArg Subtype.val hzero
+        simpa [hval]
+      · exact bot_le
     change 1 < Module.finrank k (LinearMap.ker L) at hdim
+    rw [hker, Submodule.finrank_bot] at hdim
     omega
   obtain ⟨f, hf⟩ := hx
   refine ⟨f.val, ?_, ?_⟩
@@ -113,6 +120,7 @@ theorem exists_nonzero_rrLaurentJet (D : FunctionField.Divisor k K) (rows : ℕ)
 -- R69: the intrinsic place really has degree one over an algebraically
 -- closed coefficient field. The positive degree follows from the
 -- checked coordinate-place residue theorem, not an extra assumption.
+set_option maxHeartbeats 1000000 in
 theorem intrinsic_place_degree_one [IsAlgClosed k]
     (P : FunctionField.Place k K) : P.degree = 1 := by
   let w := (FunctionField.chartToPlace k K).symm P
