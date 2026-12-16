@@ -978,7 +978,8 @@ noncomputable def laurentEmbedding
     (hsep : ∀ a : R, (∀ n : ℕ, ∃ b : R, a = d.t^n * b) → a = 0) :
     K →+* LaurentSeries F :=
   IsFractionRing.lift (g := (algebraMap (PowerSeries F) (LaurentSeries F)).comp d.expansionHom)
-    ((FaithfulSMul.algebraMap_injective (PowerSeries F) (LaurentSeries F)).comp
+    ((show Function.Injective (algebraMap (PowerSeries F) (LaurentSeries F)) from
+      HahnSeries.ofPowerSeries_injective).comp
       (d.expansion_injective hsep))
 
 end SplitLocalData
@@ -999,7 +1000,13 @@ noncomputable def splitLocalOfDVR
   have hres : ∀ a : R, rho a = 0 ↔ a ∈ IsLocalRing.maximalIdeal R := by
     intro a
     change e.symm (IsLocalRing.residue R a) = 0 ↔ _
-    rw [← e.symm.map_zero, e.symm.injective.eq_iff, IsLocalRing.residue_eq_zero_iff]
+    rw [← IsLocalRing.residue_eq_zero_iff]
+    constructor
+    · intro h
+      apply e.symm.injective
+      simpa only [map_zero] using h
+    · intro h
+      rw [h, map_zero]
   refine {
     constant := algebraMap F R
     residue := rho
@@ -1012,6 +1019,7 @@ noncomputable def splitLocalOfDVR
     change e.symm (IsLocalRing.residue R (algebraMap F R c)) = c
     change e.symm (algebraMap F (IsLocalRing.ResidueField R) c) = c
     rw [← e.commutes c, e.symm_apply_apply]
+    simp
   · apply (hres t).2
     rw [ht.maximalIdeal_eq]
     exact Ideal.subset_span (by simp)
@@ -1030,7 +1038,8 @@ theorem dvr_separated_by_uniformizer
   have hv := (IsDiscreteValuationRing.addVal_le_iff_dvd (R := R)).2
     (show t^(m+1) ∣ a from ⟨b, hb⟩)
   rw [ht.addVal_pow, IsDiscreteValuationRing.addVal_def a u ht m hm] at hv
-  simpa using hv
+  have hlt : (m : ℕ∞) < ((m+1 : ℕ) : ℕ∞) := by exact_mod_cast Nat.lt_succ_self m
+  exact (not_le_of_gt hlt) hv
 
 noncomputable def dvrLaurentEmbedding
     (F R K : Type*) [Field F] [IsAlgClosed F] [CommRing R] [IsDomain R]
