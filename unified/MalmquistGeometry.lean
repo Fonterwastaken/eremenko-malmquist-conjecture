@@ -267,6 +267,77 @@ theorem derivative_bound_of_finite_local_model
     (h a ha).2 (h b hb).2
 
 
+
+-- R103: pull back an actual place of J to a Fuchsian subfield H,
+-- then push its stable local ring into the ambient field E.
+-- Its fraction field is H, since every element or its inverse is integral.
+theorem fuchsian_local_image
+    {B E : Type*} [Field B] [Field E] [Algebra B E]
+    (D : Derivation ℤ E E) (H J : IntermediateField B E) (hHJ : H ≤ J)
+    (hH : MalmquistVD.IsValuationFuchsian D H)
+    (V : ValuationSubring J) (hV : ∀ b : B, algebraMap B J b ∈ V) :
+    ∃ R : Subring E, R ≤ V.toSubring.map J.val.toRingHom ∧
+      (∀ x ∈ R, D x ∈ R) ∧
+      H.toSubfield ≤ Subfield.closure (R : Set E) := by
+  let i : H →ₐ[B] J := IntermediateField.inclusion hHJ
+  let W := V.comap i.toRingHom
+  let R := W.toSubring.map H.val.toRingHom
+  have hb : ∀ b : B, algebraMap B H b ∈ W := by
+    intro b
+    change i (algebraMap B H b) ∈ V
+    rw [i.commutes]
+    exact hV b
+  refine ⟨R, ?_, ?_, ?_⟩
+  · intro x hx
+    obtain ⟨a, ha, rfl⟩ := Subring.mem_map.mp hx
+    exact Subring.mem_map.mpr ⟨i a, ha, rfl⟩
+  · intro x hx
+    obtain ⟨a, ha, rfl⟩ := Subring.mem_map.mp hx
+    obtain ⟨y, hy, he⟩ := hH W hb a ha
+    exact Subring.mem_map.mpr ⟨y, hy, he⟩
+  · intro x hx
+    let a : H := ⟨x, hx⟩
+    rcases W.mem_or_inv_mem a with ha | ha
+    · exact Subfield.subset_closure (Subring.mem_map.mpr ⟨a, ha, rfl⟩)
+    · have h : x⁻¹ ∈ Subfield.closure (R : Set E) :=
+        Subfield.subset_closure (Subring.mem_map.mpr ⟨a⁻¹, ha, rfl⟩)
+      simpa only [inv_inv] using (Subfield.closure (R : Set E)).inv_mem h
+
+-- The generated stable ring lies in the actual place and has full
+-- compositum as its fraction field. This is the global algebraic
+-- half of the polar obstruction argument, with no regularity of J assumed.
+theorem stable_ring_generates_fuchsian_compositum
+    {B E : Type*} [Field B] [Field E] [Algebra B E]
+    (D : Derivation ℤ E E) (H1 H2 : IntermediateField B E)
+    (h1 : MalmquistVD.IsValuationFuchsian D H1)
+    (h2 : MalmquistVD.IsValuationFuchsian D H2)
+    (V : ValuationSubring (H1 ⊔ H2))
+    (hV : ∀ b : B, algebraMap B (H1 ⊔ H2) b ∈ V) :
+    ∃ R : Subring E,
+      R ≤ V.toSubring.map (H1 ⊔ H2).val.toRingHom ∧
+      (∀ x ∈ R, D x ∈ R) ∧
+      Subfield.closure (R : Set E) = (H1 ⊔ H2).toSubfield := by
+  obtain ⟨R1, hR1, hD1, hF1⟩ := fuchsian_local_image D H1
+    (H1 ⊔ H2) le_sup_left h1 V hV
+  obtain ⟨R2, hR2, hD2, hF2⟩ := fuchsian_local_image D H2
+    (H1 ⊔ H2) le_sup_right h2 V hV
+  let R := R1 ⊔ R2
+  have hR : R ≤ V.toSubring.map (H1 ⊔ H2).val.toRingHom := sup_le hR1 hR2
+  refine ⟨R, hR, MalmquistCore.derivation_stable_subring_sup D R1 R2 hD1 hD2, ?_⟩
+  have h1' : H1.toSubfield ≤ Subfield.closure (R : Set E) :=
+    hF1.trans (Subfield.closure_mono (show (R1 : Set E) ⊆ R from le_sup_left))
+  have h2' : H2.toSubfield ≤ Subfield.closure (R : Set E) :=
+    hF2.trans (Subfield.closure_mono (show (R2 : Set E) ⊆ R from le_sup_right))
+  let J' : IntermediateField B E := (Subfield.closure (R : Set E)).toIntermediateField
+    (fun b => h1' (H1.algebraMap_mem b))
+  apply le_antisymm
+  · apply Subfield.closure_le.mpr
+    intro x hx
+    obtain ⟨a, ha, rfl⟩ := Subring.mem_map.mp (hR hx)
+    exact a.property
+  · exact (show H1 ⊔ H2 ≤ J' from sup_le h1' h2')
+
+
 end
 end MalmquistGeometry
 
@@ -282,3 +353,6 @@ end MalmquistGeometry
 #print axioms MalmquistGeometry.polar_order_from_unit_bound
 
 #print axioms MalmquistGeometry.derivative_bound_of_finite_local_model
+
+#print axioms MalmquistGeometry.fuchsian_local_image
+#print axioms MalmquistGeometry.stable_ring_generates_fuchsian_compositum
