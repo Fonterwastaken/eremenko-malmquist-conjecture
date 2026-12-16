@@ -67,7 +67,8 @@ jobs:
         working-directory: unified
         run: |
           set -o pipefail
-          lake env lean ../MalmquistCore.lean | tee core-axioms.txt
+          python port_core.py
+          lake env lean MalmquistCorePort.lean | tee core-axioms.txt
       - name: Audit the combined theorem dependencies
         working-directory: unified
         run: |
