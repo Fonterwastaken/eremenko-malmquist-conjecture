@@ -39,7 +39,7 @@ jobs:
           {
             echo 'import LeanPool.Puiseux.AlgClosed'
             echo 'import LeanPool.RiemannRochFunctionFields.CoordinateFree.RiemannRoch'
-            echo 'import Mathlib.Analysis.Complex.Basic'
+            echo 'import Mathlib.Analysis.Complex.Polynomial.Basic'
             grep -v '^import ' ../puiseux-bridge/MalmquistPuiseux.lean
             grep -v '^import ' ../rr-bridge/MalmquistRR.lean
           } > MalmquistLocalAlgebra.lean
