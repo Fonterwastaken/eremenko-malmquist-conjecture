@@ -1,0 +1,23 @@
+# R51 — base descent via minimal polynomial coefficients
+
+16 December 2026. A classical simplification of the R28 descent argument. Not yet a complete Lean formalization or independent review.
+
+## Statement
+Let B be algebraically closed of characteristic zero, equipped with D. Let F/B be a finitely generated one-variable differential function field. If some scalar extension S(F) over an algebraically closed differential extension S/B contains a Fuchsian subfield of transcendence degree one, so does F/B.
+
+## Proof
+Retain the first three steps of R28, as follows. Minimize [E(F):H] among all algebraically closed differential extensions E/B and Fuchsian subfields H over E. The set of possible positive integers is nonempty by hypothesis; fix a witness E,H of minimal index. Base changing E to any algebraically closed differential extension preserves Fuchsian regularity (tensor the stable affine rings) and preserves the index (finite morphisms of geometrically integral curves retain their degree). By closure under composita and global minimality, the scalar extension of H is the unique largest Fuchsian subfield there.
+
+Take independent coefficient copies E1,E2 by forming the domain E tensor_B E, then its fraction field and algebraic closure Omega with the tensor derivation and its unique algebraic extension. The maps of each E into Omega are differential. Write F_i=Frac(E_i tensor_B F) and F_Omega=Frac(Omega tensor_B F). These are domains by geometric integrality over the algebraically closed base B. Let H_i be the copy of H in F_i. By global minimality and compositum closure, Omega H_1 = Omega H_2 = J as subfields of F_Omega.
+
+**Intersection lemma.** Inside F_Omega, F_1 intersect F_2 = F. Indeed, the natural tensor map E_1 tensor_B E_2 -> Omega is injective by construction. Tensor with the B-vector space F, preserving injectivity. Since Omega tensor_B F is a domain, the tensor product of the fields F_1 and F_2 over F is the localization of (E_1 tensor_B E_2) tensor_B F obtained by inverting the nonzero elements of E_1 tensor_B F and E_2 tensor_B F. All these elements remain nonzero. Hence F_1 tensor_F F_2 injects into F_Omega. If a in F_1 and b in F_2 have equal images, a tensor 1 = 1 tensor b in that tensor product. If a is not in F, an F-linear functional on F_1 taking 1 to 0 and a to 1 gives a contradiction after applying it to the first factor. Thus a lies in F and the intersection assertion follows.
+
+Choose any x in F transcendental over B. For i=1,2 let P_i be the monic minimal polynomial of x over H_i. The polynomial remains irreducible over J=Omega H_i: indeed H_i(x)/H_i is a finite extension of function fields over the algebraically closed coefficient field E_i. After extending coefficients to Omega the degree is unchanged. For explicit algebraic justification, H_i(x) and H_i are geometrically integral over E_i. If a basis of H_i(x) over H_i has d elements, tensoring the isomorphism H_i^d -> H_i(x) with Omega over E_i gives a free module of rank d over Omega tensor_E_i H_i, and localizing the base to its fraction field yields a finite-dimensional domain. A finite-dimensional domain over a field is a field, namely Omega H_i(x). Thus [J(x):J]=[H_i(x):H_i]=deg P_i. The images of P_1,P_2 in J[X] are both the monic minimal polynomial of x there, so they are equal.
+
+Every coefficient of that common polynomial lies in H_1 intersect H_2, hence in F_1 intersect F_2 = F. At least one coefficient is outside B: if all belonged to B then x would be algebraic over B. Consequently J intersect F is a differential subfield H_B of transcendence degree one over B. It is finitely generated because F is finite over B(h) for any nonconstant h in H_B. To check Fuchsian regularity, extend a B-place of H_B first by scalar extension to an Omega-place of Omega H_B, then to the finite extension J/Omega H_B. Intersection of its stable valuation ring with H_B is the original local ring. Hence H_B is Fuchsian.
+
+## Removed dependencies
+No fiber product, reduced fiber relation, homogeneous ideals, RREF descent, finite polynomial-system transfer, or Riemann–Roch in the base descent step. The new core needs only regular scalar extension of finite function fields, intersection via tensor injectivity, and preservation of minimal polynomial degrees. The geometric regularity base change and place extension remain dependencies; they are not claimed formally verified here.
+
+## Review boundary
+This is an internal classical proof. In particular it uses the same global minimal-index and compositum arguments as R28, and only replaces the coefficient descent part. The new method is not a novelty claim for ordinary tensor-product descent. No complete Lean proof of this lemma has been produced.
