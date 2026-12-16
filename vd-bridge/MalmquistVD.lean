@@ -379,11 +379,11 @@ theorem meromorphicDerivative_mul (a b : MerField) :
   have hb := MeromorphicOn.FunctionRing.meromorphic_out b
   -- Express the factors by the chosen representatives before applying Leibniz.
   change ((deriv (MeromorphicOn.FunctionRing.out (a*b)) : ℂ → ℂ) :
-    Filter.Germ (codiscrete ℂ) ℂ) =
+    Filter.Germ (codiscreteWithin (Set.univ : Set ℂ)) ℂ) =
     a.val *
-      ((deriv (MeromorphicOn.FunctionRing.out b) : ℂ → ℂ) : Filter.Germ (codiscrete ℂ) ℂ) +
+      ((deriv (MeromorphicOn.FunctionRing.out b) : ℂ → ℂ) : Filter.Germ (codiscreteWithin (Set.univ : Set ℂ)) ℂ) +
     b.val *
-      ((deriv (MeromorphicOn.FunctionRing.out a) : ℂ → ℂ) : Filter.Germ (codiscrete ℂ) ℂ)
+      ((deriv (MeromorphicOn.FunctionRing.out a) : ℂ → ℂ) : Filter.Germ (codiscreteWithin (Set.univ : Set ℂ)) ℂ)
   rw [← MeromorphicOn.FunctionRing.coe_out a, ← MeromorphicOn.FunctionRing.coe_out b]
   apply Filter.Germ.coe_eq.2
   refine (MeromorphicOn.FunctionRing.out_mul a b).codiscrete_deriv.trans ?_
@@ -394,8 +394,8 @@ theorem meromorphicDerivative_mul (a b : MerField) :
 
 
 -- Package the proven operations as a genuine Mathlib derivation.
-noncomputable def meromorphicDerivation : Derivation ℤ MerField MerField :=
-  Derivation.mk'
+noncomputable def meromorphicDifferential : Differential MerField where
+  deriv := Derivation.mk'
     ({ toFun := meromorphicDerivative
        map_zero' := by
          have h := meromorphicDerivative_add (0 : MerField) 0
@@ -405,6 +405,8 @@ noncomputable def meromorphicDerivation : Derivation ℤ MerField MerField :=
     (by
       intro a b
       exact meromorphicDerivative_mul a b)
+
+noncomputable def meromorphicDerivation := @Differential.deriv MerField _ meromorphicDifferential
 
 theorem meromorphicDerivation_rep (f : ℂ → ℂ) (hf : Meromorphic f) :
     meromorphicDerivation hf.toFunctionRing = hf.deriv.toFunctionRing :=
@@ -495,18 +497,20 @@ theorem algebraicExtensionDerivation_extends
   let a : J := algebraMap F J x
   change algebraicDerivativeCandidate F E (a : E) = _
   rw [algebraicCandidate_agrees_finite J a]
-  change ((Differential.deriv (algebraMap F J x)) : E) = _
+  change ((Differential.deriv (algebraMap F J x) : J) : E) = _
   rw [DifferentialAlgebra.deriv_algebraMap]
   rfl
 
 noncomputable def actualAlgebroidDerivation : Derivation ℤ AlgebroidField AlgebroidField :=
-  letI : Differential MerField := ⟨meromorphicDerivation⟩
+  letI : Differential MerField := meromorphicDifferential
+  letI : CharZero MerField := Algebra.charZero_of_charZero ℂ
   algebraicExtensionDerivation MerField AlgebroidField
 
 theorem actualAlgebroidDerivation_extends :
     ExtendsMeromorphicDeriv actualAlgebroidDerivation := by
   intro f hf hdf
-  letI : Differential MerField := ⟨meromorphicDerivation⟩
+  letI : Differential MerField := meromorphicDifferential
+  letI : CharZero MerField := Algebra.charZero_of_charZero ℂ
   change algebraicExtensionDerivation MerField AlgebroidField
     (algebraMap MerField AlgebroidField hf.toFunctionRing) = _
   rw [algebraicExtensionDerivation_extends]
