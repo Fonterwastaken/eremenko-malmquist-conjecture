@@ -10,7 +10,7 @@
 \newcommand{\ord}{\operatorname{ord}}
 \newcommand{\OO}{\mathcal O}
 \title{A proposed proof of Eremenko's generalization of Malmquist's theorem}
-\date{16 December 2026 --- R87 review draft}
+\date{16 December 2026 --- R90 review draft}
 \begin{document}
 \begin{abstract}
 We present a candidate argument for the conjecture of Eremenko dated October 5, 2026, concerning one-variable differential function fields over a growth-restricted field of algebroid functions. The argument combines descent of regular differential structures, finite-jet separation of pairwise independent conjugates, a trace cancellation on a curve, and a two-radius logarithmic derivative estimate. We give elementary replacements for the normalization theorem for derivations and the earlier model-theoretic descent and independence arguments, as well as a direct proof of the required weaker algebroid estimate. The local cancellation uses finite polar jets rather than specialization of an entire formal coordinate. This is a research draft for verification: independent review and full formal verification have not been completed.
@@ -55,9 +55,35 @@ For local pole counting, the Gauss valuation is additive on products: scale each
 \[
  \sum_{j=1}^v \ord^-(f_j)=\max_{i<v}\ord^-(a_i).
 \]
-Consequently $N(r,a_i)\le vN(r,f)$ and $vN(r,f)\le\sum_{i<v}N(r,a_i)$, by summing with the nonnegative counting weights including the origin weight. Integrating the two archimedean inequalities and using the ordinary meromorphic relation $T_m=m+N+O(1)$ proves the assertions. The same local-root averages on a common finite extension yield the monic root bound for a nonminimal polynomial. No comparison of entire coefficient-vector norms or polynomial-variable Jensen identity is needed.
+Consequently $N(r,a_i)\le vN(r,f)$ and $vN(r,f)\le\sum_{i<v}N(r,a_i)$, by summing with the nonnegative counting weights including the origin weight. Integrating the two archimedean inequalities and using the ordinary meromorphic relation $T_m=m+N+O(1)$ proves the assertions. The same local-root averages on a common finite extension yield the monic root bound for a nonminimal polynomial. The estimates so far do not require a comparison of entire coefficient-vector norms; the following lemma supplies the exact projective normalization separately.
 \end{proof}
 Thus every nonconstant $f$ has at least logarithmic growth, since at least one of its monic coefficients is nonconstant. If $f$ is transcendental over $\C(z)$, one coefficient is transcendental meromorphic; convexity of its ordinary characteristic in $\log r$ and the rational-function criterion give $T(r,f)/\log r\to\infty$.
+
+\begin{lemma}[Projective normalization]\label{lem:projective-normalization}
+Let $f$ have minimal degree $d$ over $k$, and choose an entire coefficient vector $(A_0,\ldots,A_d)$ of its minimal equation with no simultaneous zeros. Let $T_{\mathrm{proj}}$ denote the projective characteristic of this vector with the Euclidean norm. For the normalized root characteristic used above,
+\[
+ T_{\mathrm{proj}}(r)=d\,T_N(r,f)+O_f(1).
+\]
+\end{lemma}
+\begin{proof}
+Put $a_i=A_i/A_d$ and $M(z)=\max(1,\max_{i<d}|a_i(z)|)$ away from the discrete exceptional set. At any base point $b$, if $A_d$ vanishes then some $A_i$ does not, so
+\[
+ \operatorname{ord}_b(A_d)=\max_{i<d}\operatorname{ord}_b^{-}(a_i)
+ =\sum_{j=1}^d\operatorname{ord}_b^{-}(f_j),
+\]
+where the last equality is the nonarchimedean Gauss identity above. If $A_d$ does not vanish, both sides are zero. Jensen's formula for the entire function $A_d$ gives its circle mean logarithm as $dN(r,f)+\log|c|$, with $c$ the first nonzero Taylor coefficient at the origin. This includes the origin contribution $d^{-1}\operatorname{ord}_0(A_d)\log r$ to $N$. Since the Euclidean and maximum norms on $\mathbb C^{d+1}$ differ by at most the factor $\sqrt{d+1}$, the projective characteristic is therefore
+\[
+ dN(r,f)+\frac{1}{2\pi}\int_{-\pi}^{\pi}\log M(re^{i\theta})\,d\theta+O_f(1).
+\]
+For a monic polynomial with complex roots $\xi_j$, the elementary symmetric coefficient bound gives $\log M\le\sum_j\log^+|\xi_j|+d\log 2$. Conversely Jensen's formula in the polynomial variable yields
+\[
+ \sum_j\log^+|\xi_j|
+ =\frac{1}{2\pi}\int_{-\pi}^{\pi}\log|P(e^{it})|\,dt
+ \le \log((d+1)M).
+\]
+Jensen on the unit circle is valid also for roots on that circle by logarithmic integrability (or radial limits). Thus the circle average of $\log M$ differs from $d\,m(r,f)$ by a uniformly bounded amount. This proves the claimed formula.
+\end{proof}
+In particular the unnormalized projective characteristic and the normalized root characteristic define exactly the same growth field for every positive nondecreasing $\phi$. If the origin term in the displayed alternative counting convention of \cite{E26}, p.~3, is read without the factor $1/d$, the difference is a nonnegative origin contribution bounded by $(d-1)N(r,f)$ for $r>1$; it does not change this growth field either. A positive nondecreasing function on $[0,\infty)$ extends continuously and monotonically to the real line by setting it equal to $\phi(0)$ on negative inputs. This leaves its asymptotic condition unchanged, so the real-line domain in the Lean target does not restrict the class of growth functions.
 
 \begin{lemma}[Two-radius logarithmic derivative estimate]\label{lem:lld}
 For a fixed nonzero algebroid function $f$ there is $C_f>0$ such that, for $1<r<R$,
