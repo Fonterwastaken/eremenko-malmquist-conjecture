@@ -1,4 +1,4 @@
-# R63 publication gates — 16 December 2026
+# R69 publication gates — 16 December 2026
 
 **Candidate full classical argument; not a verified solution.** Internal mathematical audit, not an independent referee report.
 
@@ -82,3 +82,14 @@ The exact EremenkoTarget is still a definition with no proof. Independent review
 - [R63 verification and remaining obligations](paper/R63-verification.md).
 
 Full EremenkoTarget remains unproved in Lean. No breakthrough announcement, independent review, priority determination or external submission has been completed.
+
+## Current R69 checkpoint (supersedes earlier status notes)
+
+- [R64 ProjectVD run 49786259554](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49786259554): success, concrete meromorphic and algebroid derivations and extension agreement audited.
+- [R65 manuscript](paper/preprint.tex), [coefficient-height simplification](paper/R65-coefficient-height.md), [PDF run 49786438953](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49786438953): success.
+- [R69 RR run 49787170460](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49787170460): in progress at last check; actual Laurent coefficient map and degree-one proof submitted.
+- [R68 derivation uniqueness run 49786985309](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49786985309): in progress at last check.
+- [Common integration run 49787170353](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49787170353): in progress after explicit local API migrations of the pinned dependency.
+- [R69 verified checkpoint and exact outstanding theorem dependencies](paper/R69-verification.md).
+
+Full EremenkoTarget remains unproved in Lean. No independent review, priority determination or external submission has been completed. Do not announce a certified solution.
