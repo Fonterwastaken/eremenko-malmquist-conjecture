@@ -8,6 +8,8 @@ import Mathlib.RingTheory.Derivation.Basic
 import Mathlib.RingTheory.Polynomial.IsIntegral
 import Mathlib.FieldTheory.Minpoly.Field
 import Mathlib.RingTheory.Polynomial.GaussNorm
+import Mathlib.FieldTheory.Differential.Basic
+import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 
 /-!
 Bridge to ProjectVD, pinned independently of the older Lean core.
@@ -408,6 +410,108 @@ theorem meromorphicDerivation_rep (f : ℂ → ℂ) (hf : Meromorphic f) :
     meromorphicDerivation hf.toFunctionRing = hf.deriv.toFunctionRing :=
   meromorphicDerivative_rep f hf
 
+
+-- R59: algebraic extension via the implicit minimal-polynomial formula.
+-- The verification uses genuine finite-dimensional differential algebras,
+-- not an assumption that an extension derivation already exists on E.
+noncomputable def algebraicDerivativeCandidate
+    (F E : Type*) [Field F] [Field E] [Algebra F E] [Differential F] (x : E) : E :=
+  -Polynomial.aeval x (Differential.mapCoeffs (minpoly F x)) /
+    Polynomial.aeval x (Polynomial.derivative (minpoly F x))
+
+theorem algebraicCandidate_agrees_finite
+    {F E : Type*} [Field F] [Field E] [CharZero F] [Algebra F E] [Differential F]
+    (J : IntermediateField F E) [FiniteDimensional F J] (x : J) :
+    algebraicDerivativeCandidate F E (x : E) = (Differential.deriv x : J) := by
+  have hx : IsIntegral F x := Algebra.IsIntegral.isIntegral x
+  have hn : Polynomial.aeval x (Polynomial.derivative (minpoly F x)) ≠ 0 :=
+    (minpoly.irreducible hx).separable.aeval_derivative_ne_zero (minpoly.aeval F x)
+  have he := Differential.deriv_aeval_eq x (minpoly F x)
+  rw [minpoly.aeval, map_zero] at he
+  have hd : Differential.deriv x =
+      -Polynomial.aeval x (Differential.mapCoeffs (minpoly F x)) /
+        Polynomial.aeval x (Polynomial.derivative (minpoly F x)) := by
+    apply (eq_div_iff hn).2
+    linear_combination -he
+  unfold algebraicDerivativeCandidate
+  rw [show minpoly F (x : E) = minpoly F x from minpoly.algHom_eq J.val J.val.injective x]
+  rw [IntermediateField.aeval_coe, IntermediateField.aeval_coe, hd]
+  rfl
+
+theorem algebraicCandidate_add
+    {F E : Type*} [Field F] [Field E] [CharZero F] [Algebra F E] [Differential F]
+    [Algebra.IsAlgebraic F E] (x y : E) :
+    algebraicDerivativeCandidate F E (x+y) =
+      algebraicDerivativeCandidate F E x + algebraicDerivativeCandidate F E y := by
+  let J := IntermediateField.adjoin F ({x,y} : Set E)
+  letI : FiniteDimensional F J :=
+    IntermediateField.finiteDimensional_adjoin_pair
+      (Algebra.IsIntegral.isIntegral x) (Algebra.IsIntegral.isIntegral y)
+  let a : J := ⟨x, IntermediateField.mem_adjoin_pair_left F x y⟩
+  let b : J := ⟨y, IntermediateField.mem_adjoin_pair_right F x y⟩
+  change algebraicDerivativeCandidate F E ((a+b : J) : E) =
+    algebraicDerivativeCandidate F E (a : E) + algebraicDerivativeCandidate F E (b : E)
+  rw [algebraicCandidate_agrees_finite J (a+b), algebraicCandidate_agrees_finite J a,
+    algebraicCandidate_agrees_finite J b, map_add]
+  rfl
+
+theorem algebraicCandidate_mul
+    {F E : Type*} [Field F] [Field E] [CharZero F] [Algebra F E] [Differential F]
+    [Algebra.IsAlgebraic F E] (x y : E) :
+    algebraicDerivativeCandidate F E (x*y) =
+      x * algebraicDerivativeCandidate F E y + y * algebraicDerivativeCandidate F E x := by
+  let J := IntermediateField.adjoin F ({x,y} : Set E)
+  letI : FiniteDimensional F J :=
+    IntermediateField.finiteDimensional_adjoin_pair
+      (Algebra.IsIntegral.isIntegral x) (Algebra.IsIntegral.isIntegral y)
+  let a : J := ⟨x, IntermediateField.mem_adjoin_pair_left F x y⟩
+  let b : J := ⟨y, IntermediateField.mem_adjoin_pair_right F x y⟩
+  change algebraicDerivativeCandidate F E ((a*b : J) : E) =
+    (a : E) * algebraicDerivativeCandidate F E (b : E) +
+      (b : E) * algebraicDerivativeCandidate F E (a : E)
+  rw [algebraicCandidate_agrees_finite J (a*b), algebraicCandidate_agrees_finite J a,
+    algebraicCandidate_agrees_finite J b, Derivation.leibniz]
+  rfl
+
+noncomputable def algebraicExtensionDerivation
+    (F E : Type*) [Field F] [Field E] [CharZero F] [Algebra F E] [Differential F]
+    [Algebra.IsAlgebraic F E] : Derivation ℤ E E :=
+  Derivation.mk'
+    ({ toFun := algebraicDerivativeCandidate F E
+       map_zero' := by
+         have h := algebraicCandidate_add (F := F) (0 : E) 0
+         simp only [zero_add] at h
+         exact add_eq_left.mp h.symm
+       map_add' := algebraicCandidate_add } : E →+ E).toIntLinearMap
+    (by intro a b; exact algebraicCandidate_mul a b)
+
+theorem algebraicExtensionDerivation_extends
+    {F E : Type*} [Field F] [Field E] [CharZero F] [Algebra F E] [Differential F]
+    [Algebra.IsAlgebraic F E] (x : F) :
+    algebraicExtensionDerivation F E (algebraMap F E x) =
+      algebraMap F E (Differential.deriv x) := by
+  let J : IntermediateField F E := ⊥
+  letI : FiniteDimensional F J := inferInstance
+  let a : J := algebraMap F J x
+  change algebraicDerivativeCandidate F E (a : E) = _
+  rw [algebraicCandidate_agrees_finite J a]
+  change ((Differential.deriv (algebraMap F J x)) : E) = _
+  rw [DifferentialAlgebra.deriv_algebraMap]
+  rfl
+
+noncomputable def actualAlgebroidDerivation : Derivation ℤ AlgebroidField AlgebroidField :=
+  letI : Differential MerField := ⟨meromorphicDerivation⟩
+  algebraicExtensionDerivation MerField AlgebroidField
+
+theorem actualAlgebroidDerivation_extends :
+    ExtendsMeromorphicDeriv actualAlgebroidDerivation := by
+  intro f hf hdf
+  letI : Differential MerField := ⟨meromorphicDerivation⟩
+  change algebraicExtensionDerivation MerField AlgebroidField
+    (algebraMap MerField AlgebroidField hf.toFunctionRing) = _
+  rw [algebraicExtensionDerivation_extends]
+  exact congrArg (algebraMap MerField AlgebroidField) (meromorphicDerivation_rep f hf)
+
 end
 
 end MalmquistVD
@@ -446,3 +550,10 @@ end MalmquistVD
 
 #print axioms MalmquistVD.meromorphicDerivation
 #print axioms MalmquistVD.meromorphicDerivation_rep
+
+#print axioms MalmquistVD.algebraicCandidate_agrees_finite
+#print axioms MalmquistVD.algebraicCandidate_add
+#print axioms MalmquistVD.algebraicCandidate_mul
+#print axioms MalmquistVD.algebraicExtensionDerivation
+#print axioms MalmquistVD.algebraicExtensionDerivation_extends
+#print axioms MalmquistVD.actualAlgebroidDerivation_extends
