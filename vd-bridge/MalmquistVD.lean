@@ -786,6 +786,57 @@ theorem meromorphic_characteristic_deriv_two_radius
   linarith
 
 
+
+-- R90: the actual sequential smallness predicate is stable under
+-- meromorphic differentiation on any radius family with the two
+-- explicit geometric error terms small. The final chosen radii still
+-- have to be constructed and these hypotheses discharged.
+open scoped Real in
+theorem seqSmall_meromorphic_deriv
+    (R : ℝ → ℕ → ℝ) (H : ℕ → ℝ)
+    (hR : ∀ c ∈ Set.Ico (0 : ℝ) 1, Tendsto (R c) atTop atTop)
+    (hH : Tendsto H atTop atTop)
+    (hord : ∀ c ∈ Set.Ico (0 : ℝ) 1, ∀ c' ∈ Set.Ico (0 : ℝ) 1,
+      c < c' → ∀ᶠ j in atTop, R c j < R c' j)
+    (hlogR : SeqSmall R H Real.log)
+    (hgap : ∀ c ∈ Set.Ico (0 : ℝ) 1, ∀ c' ∈ Set.Ico (0 : ℝ) 1,
+      c < c' → (fun j => log⁺ (R c' j - R c j)⁻¹) =o[atTop] H)
+    (f : ℂ → ℂ) (hf : Meromorphic f)
+    (hnz : ∀ z, meromorphicOrderAt f z ≠ ⊤)
+    (hs : SeqSmall R H (ValueDistribution.characteristic f ⊤)) :
+    SeqSmall R H (ValueDistribution.characteristic (deriv f) ⊤) := by
+  obtain ⟨C, hC, hb⟩ := meromorphic_characteristic_deriv_two_radius f hf hnz
+  intro c hc
+  let c' := (c + 1) / 2
+  have hc' : c' ∈ Set.Ico (0 : ℝ) 1 := by
+    constructor <;> dsimp [c'] <;> linarith [hc.1, hc.2]
+  have hcc' : c < c' := by dsimp [c']; linarith [hc.2]
+  have hlogT : (fun j => log⁺ (ValueDistribution.characteristic f ⊤ (R c' j)))
+      =o[atTop] H := by
+    refine (IsBigO.of_bound 1 ?_).trans_isLittleO (hs c' hc')
+    apply Eventually.of_forall
+    intro j
+    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (Real.posLog_nonneg _), one_mul]
+    exact Real.posLog_le_abs _
+  have hone : (fun _ : ℕ => (1 : ℝ)) =o[atTop] H :=
+    (seqSmall_isGrowthClass R H hR hH).const 1 c hc
+  have herr := (((hlogT.add (hlogR c' hc')).add
+    (hgap c hc c' hc' hcc')).add hone).const_mul_left C
+  have hsum := ((hs c hc).const_mul_left 2).add herr
+  refine (IsBigO.of_bound 1 ?_).trans_isLittleO hsum
+  filter_upwards [(hR c hc).eventually (eventually_ge_atTop (1 : ℝ)),
+    hord c hc c' hc' hcc'] with j hr hlt
+  have h := hb (R c j) (R c' j) hr hlt
+  have hn := ValueDistribution.characteristic_nonneg
+    (f := deriv f) (a := (⊤ : WithTop ℂ)) hr
+  change ‖ValueDistribution.characteristic (deriv f) ⊤ (R c j)‖ ≤
+    1 * ‖2 * ValueDistribution.characteristic f ⊤ (R c j) +
+      C * (log⁺ (ValueDistribution.characteristic f ⊤ (R c' j)) +
+        Real.log (R c' j) + log⁺ (R c' j - R c j)⁻¹ + 1)‖
+  rw [Real.norm_of_nonneg hn, Real.norm_of_nonneg (hn.trans h), one_mul]
+  exact h
+
+
 end
 
 end MalmquistVD
@@ -850,3 +901,5 @@ end MalmquistVD
 
 #print axioms MalmquistVD.meromorphic_characteristic_deriv_bound
 #print axioms MalmquistVD.meromorphic_characteristic_deriv_two_radius
+
+#print axioms MalmquistVD.seqSmall_meromorphic_deriv
