@@ -1,0 +1,52 @@
+name: Newton-Puiseux bridge
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'puiseux-bridge/**'
+      - '.github/workflows/puiseux-bridge.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  puiseux-bridge:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: deancureton/Puiseux
+          ref: 73e78681d7bb78ddb202e29cb92ab3c16b723126
+          path: upstream-puiseux
+          persist-credentials: false
+      - name: Install pinned toolchain
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build actual upstream Newton-Puiseux theorem
+        working-directory: upstream-puiseux
+        run: |
+          lean --version
+          lake exe cache get
+          lake build Puiseux.AlgClosed
+      - name: Compile bridge and audit imported theorem dependencies
+        working-directory: upstream-puiseux
+        run: |
+          set -o pipefail
+          lake env lean ../puiseux-bridge/MalmquistPuiseux.lean | tee puiseux-axioms.txt
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          s = Path('puiseux-axioms.txt').read_text()
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          found = re.findall(r'depends on axioms: \[([^\]]*)\]', s)
+          assert len(found) >= 6, found
+          for a in found:
+              assert set(x.strip() for x in a.split(',') if x.strip()) <= allowed, a
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: puiseux-axioms
+          path: upstream-puiseux/puiseux-axioms.txt
