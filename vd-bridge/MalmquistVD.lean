@@ -77,6 +77,13 @@ theorem sequentialMeromorphicField_relatively_closed
 -- This gives actual field types, not axioms about a symbolic predicate.
 abbrev AlgebroidField := AlgebraicClosure MerField
 
+-- Fix the canonical integer scalar structures before elaborating
+-- the concrete derivation types; avoid competing inherited algebras.
+local instance (priority := 2000) merFieldIntAlgebra : Algebra ℤ MerField :=
+  Ring.toIntAlgebra MerField
+local instance (priority := 2000) algebroidIntAlgebra : Algebra ℤ AlgebroidField :=
+  Ring.toIntAlgebra AlgebroidField
+
 noncomputable def sequentialAlgebroidField (R : ℝ → ℕ → ℝ) (H : ℕ → ℝ)
     (hR : ∀ c ∈ Set.Ico (0 : ℝ) 1, Tendsto (R c) atTop atTop)
     (hH : Tendsto H atTop atTop) :
@@ -503,14 +510,14 @@ theorem algebraicExtensionDerivation_extends
 
 noncomputable def actualAlgebroidDerivation : Derivation ℤ AlgebroidField AlgebroidField :=
   letI : Differential MerField := meromorphicDifferential
-  letI : CharZero MerField := Algebra.charZero_of_charZero ℂ
+  letI : CharZero MerField := Algebra.charZero_of_charZero ℂ MerField
   algebraicExtensionDerivation MerField AlgebroidField
 
 theorem actualAlgebroidDerivation_extends :
     ExtendsMeromorphicDeriv actualAlgebroidDerivation := by
   intro f hf hdf
   letI : Differential MerField := meromorphicDifferential
-  letI : CharZero MerField := Algebra.charZero_of_charZero ℂ
+  letI : CharZero MerField := Algebra.charZero_of_charZero ℂ MerField
   change algebraicExtensionDerivation MerField AlgebroidField
     (algebraMap MerField AlgebroidField hf.toFunctionRing) = _
   rw [algebraicExtensionDerivation_extends]
