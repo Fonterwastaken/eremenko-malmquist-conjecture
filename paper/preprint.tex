@@ -10,7 +10,7 @@
 \newcommand{\ord}{\operatorname{ord}}
 \newcommand{\OO}{\mathcal O}
 \title{A proposed proof of Eremenko's generalization of Malmquist's theorem}
-\date{16 December 2026 --- R62 review draft}
+\date{16 December 2026 --- R65 review draft}
 \begin{document}
 \begin{abstract}
 We present a candidate argument for the conjecture of Eremenko dated October 5, 2026, concerning one-variable differential function fields over a growth-restricted field of algebroid functions. The argument combines descent of regular differential structures, finite-jet separation of pairwise independent conjugates, a trace cancellation on a curve, and a two-radius logarithmic derivative estimate. We give elementary replacements for the normalization theorem for derivations and the earlier model-theoretic descent and independence arguments, as well as a direct proof of the required weaker algebroid estimate. The local cancellation uses finite polar jets rather than specialization of an entire formal coordinate. This is a research draft for verification: independent review and full formal verification have not been completed.
@@ -29,7 +29,7 @@ Every finitely generated differential function field $A/B$ of transcendence degr
 \end{theorem}
 This is the conjecture of \cite{E26}; the logarithmic-growth case is the 1941 theorem of Malmquist \cite{M41}, and the case with image in $kB$ was previously established \cite{E82}. We identify $A$ with its embedded image.
 
-Throughout, write $T$ for the projective coefficient characteristic of the primitive entire polynomial defining the algebroid function, divided by its degree $v$ over $k$. This harmless degree normalization gives a continuous nondecreasing function. We use its equality, up to a bounded term, with the sheet-averaged characteristic $T_N=m+N$, proved below. The origin term is included with factor $1/v$. For clarity we use a local-root formulation, avoiding construction of a global branched analytic cover. At each $a\in\C$ embed $k$ into $\C((q))$ by Laurent expansion, where $q=z-a$. Its algebraic closure is the Puiseux field by Newton--Puiseux, with normalized valuation $\ord_q(q)=1$. For $f$ of degree $v$ over $k$, define
+Write $T_m$ for the ordinary projective meromorphic characteristic. For a monic minimal polynomial $P_f=X^v+\sum_{i<v}a_iX^i$, define the continuous nondecreasing scale $T(r,f)=1+\sum_{i<v}T_m(r,a_i)$. Eremenko's Proposition 1 identifies $B$ as the relative algebraic closure of $k_\phi$ in $K$, and $k_\phi$ is relatively algebraically closed in $k$ by the ordinary monic root bound. Hence $f\in B$ if and only if $T(r,f)=O(\phi(r))$. Indeed the minimal coefficients of an element algebraic over $k_\phi$ are integral over $k_\phi$ (as coefficients of a monic factor of its minimal polynomial after extending scalars), and they belong to $k$. Conversely its monic polynomial witnesses algebraicity over $k_\phi$. We use only two-sided comparison with the normalized root characteristic $T_N=m+N$, not exact equality with an entire coefficient-vector characteristic. The origin term of $N$ is included with factor $1/v$. For clarity we use a local-root formulation, avoiding construction of a global branched analytic cover. At each $a\in\C$ embed $k$ into $\C((q))$ by Laurent expansion, where $q=z-a$. Its algebraic closure is the Puiseux field by Newton--Puiseux, with normalized valuation $\ord_q(q)=1$. For $f$ of degree $v$ over $k$, define
 \[
  p_a(f)=\frac{1}{v}\sum_{\xi}\max(0,-\ord_q\xi),
 \]
@@ -37,25 +37,27 @@ where $\xi$ ranges over the roots of its monic minimal polynomial in the local a
 
 For a finite extension $E/k$ containing a fixed finite collection of functions, these averages can equivalently run over all $[E:k]$ embeddings into the local algebraic closure, since each embedding of $k(f)$ has exactly $[E:k(f)]$ extensions. The same multiplicities hold for numerical root germs of a primitive presentation at ordinary circle points. Thus all sum/product inequalities follow by pointwise inequalities and finite averaging. Ordinary circle points may exclude poles of large coefficients without affecting integrals; these points will not be added to the exceptional pole-counting set. All $k$-conjugates have the same characteristic.
 
-\begin{lemma}[Characteristic normalization]
-The degree-normalized coefficient characteristic agrees with $T_N$ up to $O_f(1)$. For the monic minimal polynomial $X^v+\sum_{i<v}a_iX^i$ one has
+\begin{lemma}[Coefficient-height comparison]
+For each fixed $f$ of degree $v$ over $k$ and $r>1$,
 \[
- T(r,a_i)\le vT(r,f)+O_f(1),\qquad
- T(r,f)\le \sum_{i<v}T(r,a_i)+O_f(1).
+ T_N(r,f)\le T(r,f)+O_f(1),\qquad
+ T(r,f)\le v^2 T_N(r,f)+O_f(1).
 \]
 \end{lemma}
 \begin{proof}
-Represent the polynomial by entire coefficients $A_0,\ldots,A_v$ with no common zero. At a fixed ordinary $z$, its Mahler measure in the polynomial variable is $|A_v|\prod_j\max(1,|f_j|)$ by Jensen's formula. This measure is at most the Euclidean coefficient norm (concavity of log and Parseval), while each coefficient is at most the appropriate binomial multiple of the measure. Thus
+At ordinary $z$, the elementary symmetric coefficient bound gives
 \[
- \log\|A\|_2=\log|A_v|+\sum_j\log^+|f_j|+O_v(1).
+ \log^+|a_i(z)|\le \log\binom vi+\sum_{j=1}^v\log^+|f_j(z)|.
 \]
-At a finite base point use the normalized Puiseux valuation. The minimum coefficient valuation of the primitive polynomial is zero. The polynomial Gauss valuation is additive on products: scale each polynomial by a coefficient of minimal valuation and use that the product of their nonzero residue polynomials is nonzero. Applying this to the linear factorization gives
+The usual monic root bound gives
+$\log^+|f_j(z)|\le\log 2+\sum_{i<v}\log^+|a_i(z)|$.
+For local pole counting, the Gauss valuation is additive on products: scale each polynomial by a coefficient of minimal valuation and use that the product of the nonzero residue polynomials is nonzero. Apply this to the split monic polynomial. With $\ord^-(x)=\max(0,-\ord_q x)$ and a zero root or coefficient contributing zero, one obtains the exact identity
 \[
- \ord_q A_v=-\sum_j\min(0,\ord_q f_j).
+ \sum_{j=1}^v \ord^-(f_j)=\max_{i<v}\ord^-(a_i).
 \]
-The right side counts each pole with its local uniformizer multiplicity, since $e$ sheets of a pole of order $m$ and ramification index $e$ each contribute $m/e$. Jensen's formula for the entire leading coefficient now yields the claimed equivalence, including the origin term. The two monic coefficient estimates follow by the elementary symmetric expressions on a common cover and the monic root bound, respectively. At poles the latter follows because the monic term cannot have unique minimum valuation.
+Consequently $N(r,a_i)\le vN(r,f)$ and $vN(r,f)\le\sum_{i<v}N(r,a_i)$, by summing with the nonnegative counting weights including the origin weight. Integrating the two archimedean inequalities and using the ordinary meromorphic relation $T_m=m+N+O(1)$ proves the assertions. The same local-root averages on a common finite extension yield the monic root bound for a nonminimal polynomial. No comparison of entire coefficient-vector norms or polynomial-variable Jensen identity is needed.
 \end{proof}
-Thus every nonconstant $f$ has at least logarithmic growth. If $f$ is transcendental over $\C(z)$, one coefficient $a_i$ is transcendental meromorphic; convexity of its characteristic in $\log r$ and the rational-function criterion give $T(r,f)/\log r\to\infty$.
+Thus every nonconstant $f$ has at least logarithmic growth, since at least one of its monic coefficients is nonconstant. If $f$ is transcendental over $\C(z)$, one coefficient is transcendental meromorphic; convexity of its ordinary characteristic in $\log r$ and the rational-function criterion give $T(r,f)/\log r\to\infty$.
 
 \begin{lemma}[Two-radius logarithmic derivative estimate]\label{lem:lld}
 For a fixed nonzero algebroid function $f$ there is $C_f>0$ such that, for $1<r<R$,
@@ -139,7 +141,7 @@ Write $R_j(c)=r_j+c/H_j$ for $0\le c<1$ and define
 \[
  S=\{f\in K:T(R_j(c),f)=o(H_j)\ \text{for every fixed }c\in[0,1)\}.
 \]
-Characteristic inequalities and the monic root bound make $S$ an algebraically closed field. For each fixed $0\le c<1$, the total displacement satisfies $R_j(c)-s_j\le3/T(s_j,x)$; for large $j$ this is at most $1/\phi(s_j)$ because $T(s_j,x)/\phi(s_j)\to\infty$. Hence $\phi(R_j(c))=O(\phi(s_j))=o(H_j)$ and $B\subseteq S$. Also $\log R_j(c)=o(H_j)$, so $z\in S$, whereas $x\notin S$. Put $S_0=S\cap k$. By the monic coefficient estimates in both directions, $S$ is the relative algebraic closure of $S_0$ in $K$. For a nonzero meromorphic function $f\in S_0$, apply Lemma~\ref{lem:lld} between $R_j(c)$ and $R_j(c')$, with $c<c'<1$. The error is $O(\log r_j+\log H_j)=o(H_j)$, since $T(R_j(c'),f)=o(H_j)$. The ordinary pole-order bound $N(r,Df)\le 2N(r,f)$ for $r>1$ and the inequality $m(r,Df)\le m(r,f)+m(r,Df/f)$ prove $Df\in S_0$; zero and constants are immediate. For $f\in S$ with minimal polynomial $P\in S_0[X]$, separability and differentiation give $Df=-(D_{\mathrm{coeff}}P)(f)/P_X(f)\in S$. Thus $S$ is closed under $D$. Every element algebraic over $S(x)$ has $T(R_j(c),f)=O(H_j)$ by the monic root bound. Since $x$ is transcendental over $S$, $SA$ is the base change of $A$ and remains a counterexample by base descent.
+The two-sided comparison lets us define $S$ equivalently using $T_N$. Characteristic inequalities for $T_N$ and the monic root bound make $S$ an algebraically closed field. For each fixed $0\le c<1$, the total displacement satisfies $R_j(c)-s_j\le3/T(s_j,x)$; for large $j$ this is at most $1/\phi(s_j)$ because $T(s_j,x)/\phi(s_j)\to\infty$. Hence $\phi(R_j(c))=O(\phi(s_j))=o(H_j)$ and $B\subseteq S$. Also $\log R_j(c)=o(H_j)$, so $z\in S$, whereas $x\notin S$. Put $S_0=S\cap k$. By the monic coefficient estimates in both directions, $S$ is the relative algebraic closure of $S_0$ in $K$. For a nonzero meromorphic function $f\in S_0$, apply Lemma~\ref{lem:lld} between $R_j(c)$ and $R_j(c')$, with $c<c'<1$. The error is $O(\log r_j+\log H_j)=o(H_j)$, since $T(R_j(c'),f)=o(H_j)$. The ordinary pole-order bound $N(r,Df)\le 2N(r,f)$ for $r>1$ and the inequality $m(r,Df)\le m(r,f)+m(r,Df/f)$ prove $Df\in S_0$; zero and constants are immediate. For $f\in S$ with minimal polynomial $P\in S_0[X]$, separability and differentiation give $Df=-(D_{\mathrm{coeff}}P)(f)/P_X(f)\in S$. Thus $S$ is closed under $D$. Every element algebraic over $S(x)$ has $T(R_j(c),f)=O(H_j)$ by the monic root bound. Since $x$ is transcendental over $S$, $SA$ is the base change of $A$ and remains a counterexample by base descent.
 
 \section{Minimal conjugate degree}
 Put $L=kS$ and let $M$ be the relative algebraic closure of $S(x)$ in $K$. Choose, among counterexamples $C/S$ in $M$, one minimizing $n=[LC:L]$. This positive integer is finite since $C$ is finitely generated and $K/L$ is algebraic. Let $X/S$ have function field $C$ and let $p_1,\ldots,p_n$ be its generic-point tuples under the distinct $L$-embeddings of $LC$ into its finite normal closure $N/L$. Write $C_i=S(p_i)$.
@@ -258,7 +260,7 @@ The term at the origin is harmless since $\log r_j=o(H_j)$. Both estimates hold 
 Kecker's thesis \cite[Theorem 5.4]{K14} treats rational first-order equations with admissible algebroid solutions by methods involving branch combinations and Nevanlinna estimates. It leaves extension of the general 1941 theorem to admissible solutions for future work (p.~60). The proposed general argument here uses minimal conjugate degree, finite-jet trace separation and a trace cancellation on arbitrary curves. The finite-jet separation is closely related to classical finite-rank arguments for abelian relations of webs; see \cite[Chapter 2]{PP15}. The companion algebraic argument (R40) gives a sufficient bound $n(n-1)$ on the dimension of additive relations among the pairwise independent function fields, using derivations and a Vandermonde system. We claim no priority for these general finite-rank techniques or for the use of symmetric functions and growth arguments. The complete 1941 text has not been reviewed.
 
 \section*{Verification and disclosure}
-The repository contains expanded technical notes, exact finite cancellation examples and partial Lean code for arithmetic, linear algebra, real analysis, valuations and differential field algebra. The R22 core passed CI and its axiom audit; subsequent extensions and the separate ProjectVD bridge are checked by their own runs. The bridge concerns the ordinary meromorphic growth field, not the multivalued logarithmic derivative estimate. The present draft eliminates the model-theoretic dependence altogether using finite jets and a Vandermonde determinant. The complete algebraic-geometric and analytic proof has not been formalized. The argument was developed with AI assistance; final author attribution, independent expert review, and priority checks remain outstanding. This draft must not be represented as an independently verified solution. In particular a successful Lean run of the limited core cannot certify this theorem. No journal or preprint-server submission has been made.
+The repository contains expanded technical notes, exact finite cancellation examples and partial Lean code for arithmetic, linear algebra, real analysis, valuations and differential field algebra. The R52 core (38 named theorems) and R55 ProjectVD bridge, including the split Gauss norm identity, passed CI and their axiom audits. The combined local algebra build of Newton--Puiseux and Riemann--Roch also passed. Subsequent extensions and the full toolchain integration are checked separately; these partial results do not prove the target theorem. The bridge concerns the ordinary meromorphic growth field, not the multivalued logarithmic derivative estimate. The present draft eliminates the model-theoretic dependence altogether using finite jets and a Vandermonde determinant. The complete algebraic-geometric and analytic proof has not been formalized. The argument was developed with AI assistance; final author attribution, independent expert review, and priority checks remain outstanding. This draft must not be represented as an independently verified solution. In particular a successful Lean run of the limited core cannot certify this theorem. No journal or preprint-server submission has been made.
 
 \begin{thebibliography}{99}
 \bibitem{E26} A. Eremenko, \emph{A generalization of Malmquist's Theorem of 1941}, October 5, 2026, \url{https://www.math.purdue.edu/~eremenko/dvi/malm1.pdf}.
