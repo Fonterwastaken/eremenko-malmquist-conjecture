@@ -707,6 +707,65 @@ theorem common_polynomial_coeff_mem_inf
   · rw [← h₂, Polynomial.coeff_map]
     exact (p₂.coeff i).property
 
+
+-- R71: the actual valuation inequality for finite-jet replacement.
+-- This is the algebraic estimate used in R62 when W is replaced by
+-- the corresponding exact e-th root of the local parameter.
+theorem valuation_pow_sub_bound
+    {F G : Type*} [Field F] [LinearOrderedCommGroupWithZero G]
+    (v : Valuation F G) (x y : F) (c : G) (n : ℕ)
+    (hx : v x = c) (hy : v y = c) :
+    v (x^n - y^n) ≤ c^(n-1) * v (x-y) := by
+  classical
+  rw [← geom_sum₂_mul x y n, v.map_mul]
+  apply mul_le_mul_right'
+  apply v.map_sum_le
+  intro i hi
+  rw [v.map_mul, map_pow, map_pow, hx, hy, ← pow_add]
+  have h : i + (n - 1 - i) = n - 1 := by
+    have := Finset.mem_range.mp hi
+    omega
+  rw [h]
+
+theorem valuation_inverse_power_regular
+    {F G : Type*} [Field F] [LinearOrderedCommGroupWithZero G]
+    (v : Valuation F G) (x y : F) (c : G) (n : ℕ)
+    (hn : 0 < n) (hx0 : x ≠ 0) (hy0 : y ≠ 0)
+    (hx : v x = c) (hy : v y = c)
+    (hclose : v (x-y) ≤ c^(n+1)) :
+    v ((x⁻¹)^n - (y⁻¹)^n) ≤ 1 := by
+  have hc : 0 < c := hx ▸ v.pos_iff.mpr hx0
+  have hquot : (x⁻¹)^n - (y⁻¹)^n =
+      (y^n - x^n) / (x^n * y^n) := by
+    rw [inv_pow, inv_pow]
+    field_simp
+    <;> ring
+  rw [hquot, v.map_div, v.map_mul, map_pow, map_pow, hx, hy]
+  apply (div_le_iff₀ (mul_pos (pow_pos hc _) (pow_pos hc _))).2
+  rw [one_mul]
+  calc
+    v (y^n - x^n) ≤ c^(n-1) * v (y-x) :=
+      valuation_pow_sub_bound v y x c n hy hx
+    _ ≤ c^(n-1) * c^(n+1) := by
+      rw [v.map_sub_swap y x]
+      exact mul_le_mul_left' hclose _
+    _ = c^n * c^n := by
+      rw [← pow_add, ← pow_add]
+      congr 1
+      omega
+
+-- Uniformly over every inverse power through the finite polar jet.
+theorem valuation_inverse_jet_regular
+    {F G : Type*} [Field F] [LinearOrderedCommGroupWithZero G]
+    (v : Valuation F G) (x y : F) (c : G) (k : ℕ)
+    (hx0 : x ≠ 0) (hy0 : y ≠ 0)
+    (hx : v x = c) (hy : v y = c) (hc : c ≤ 1)
+    (hclose : v (x-y) ≤ c^(k+1)) :
+    ∀ n : ℕ, 0 < n → n ≤ k → v ((x⁻¹)^n - (y⁻¹)^n) ≤ 1 := by
+  intro n hn hnk
+  apply valuation_inverse_power_regular v x y c n hn hx0 hy0 hx hy
+  exact hclose.trans (pow_le_pow_right_of_le_one' hc (by omega))
+
 end MalmquistCore
 
 #print axioms MalmquistCore.monic_pole_bound
@@ -760,3 +819,7 @@ end MalmquistCore
 #print axioms MalmquistCore.minpoly_map_eq_of_irreducible
 #print axioms MalmquistCore.minpoly_has_nonbase_coefficient
 #print axioms MalmquistCore.common_polynomial_coeff_mem_inf
+
+#print axioms MalmquistCore.valuation_pow_sub_bound
+#print axioms MalmquistCore.valuation_inverse_power_regular
+#print axioms MalmquistCore.valuation_inverse_jet_regular
