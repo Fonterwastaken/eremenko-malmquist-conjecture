@@ -4,11 +4,12 @@ on:
   push:
     branches: [main]
     paths:
-      - '**.lean'
+      - 'MalmquistCore.lean'
       - 'lean-toolchain'
       - 'lakefile.toml'
       - 'lake-manifest.json'
       - 'tests/**'
+      - 'verification/**'
       - 'requirements.txt'
       - '.github/workflows/research.yml'
   workflow_dispatch:
@@ -64,3 +65,4 @@ jobs:
       - run: python tests/check_core.py
       - run: python tests/check_r15.py
       - run: python tests/check_r17.py
+      - run: python verification/check_r39.py
