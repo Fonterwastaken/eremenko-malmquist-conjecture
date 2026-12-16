@@ -603,6 +603,61 @@ theorem laurent_cyclic_trace_regular {F : Type*} [Field F]
     exact (lt_irrefl 0) h
   exact HahnSeries.coeff_order_ne_zero hu (hc _ h)
 
+
+-- R44: the actual triangular coefficient recursion for Dh=1,
+-- where h=t^e g and Dt=t^(1-e)b(t).  D acts on coefficients.
+-- This does not yet identify the recursion with the analytic
+-- specialization of a curve or prove the chain rule on that cover.
+noncomputable def primitiveCoeff {F : Type*} [Field F]
+    (D : F → F) (b : ℕ → F) (e : ℕ) (he : 0 < e) (n : ℕ) : F :=
+  ((if n = 0 then 1 else 0) -
+    (∑ j : Fin n, b (n - (j : ℕ)) * (((j : ℕ) + e : ℕ) : F) *
+      primitiveCoeff D b e he (j : ℕ)) -
+    (if h : e ≤ n then D (primitiveCoeff D b e he (n-e)) else 0)) /
+    (((n+e : ℕ) : F) * b 0)
+termination_by n
+decreasing_by
+  all_goals first | exact Fin.isLt _ | omega
+
+theorem primitiveCoeff_equation {F : Type*} [Field F] [CharZero F]
+    (D : F → F) (b : ℕ → F) (e : ℕ) (he : 0 < e)
+    (hb : b 0 ≠ 0) (n : ℕ) :
+    primitiveCoeff D b e he n * (((n+e : ℕ) : F) * b 0) =
+      (if n = 0 then 1 else 0) -
+      (∑ j : Fin n, b (n - (j : ℕ)) * (((j : ℕ) + e : ℕ) : F) *
+        primitiveCoeff D b e he (j : ℕ)) -
+      (if e ≤ n then D (primitiveCoeff D b e he (n-e)) else 0) := by
+  have hn : (((n+e : ℕ) : F) * b 0) ≠ 0 :=
+    mul_ne_zero (Nat.cast_ne_zero.mpr (by omega)) hb
+  conv_lhs => rw [primitiveCoeff]
+  simp only [dite_eq_ite]
+  exact div_mul_cancel₀ _ hn
+
+-- Regularity of every coefficient over one fixed D-stable subring.
+-- In the application the subring consists of holomorphic germs at a
+-- good base point; the inverses of (n+e)b(0) are units there.
+theorem primitiveCoeff_mem_subring {F : Type*} [Field F]
+    (D : F → F) (b : ℕ → F) (e : ℕ) (he : 0 < e)
+    (R : Subring F)
+    (hD : ∀ x ∈ R, D x ∈ R)
+    (hb : ∀ n, b n ∈ R)
+    (hunit : ∀ n : ℕ, ((((n+e : ℕ) : F) * b 0)⁻¹) ∈ R) :
+    ∀ n, primitiveCoeff D b e he n ∈ R := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    rw [primitiveCoeff, div_eq_mul_inv]
+    apply R.mul_mem _ (hunit n)
+    apply R.sub_mem
+    · apply R.sub_mem
+      · split_ifs <;> simp
+      · apply R.sum_mem
+        intro j hj
+        exact R.mul_mem (R.mul_mem (hb _) (R.natCast_mem _)) (ih _ j.isLt)
+    · split_ifs with h
+      · exact hD _ (ih _ (by omega))
+      · exact R.zero_mem
+
 end MalmquistCore
 
 #print axioms MalmquistCore.monic_pole_bound
@@ -649,3 +704,6 @@ end MalmquistCore
 
 #print axioms MalmquistCore.laurentRotate_coeff
 #print axioms MalmquistCore.laurent_cyclic_trace_regular
+
+#print axioms MalmquistCore.primitiveCoeff_equation
+#print axioms MalmquistCore.primitiveCoeff_mem_subring
