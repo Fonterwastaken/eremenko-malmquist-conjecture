@@ -42,7 +42,7 @@ jobs:
       - name: Build all selected upstream theories
         working-directory: unified
         run: |
-          lake build VD.AlgebraicDependence.GrowthField VD.LLD.LogDerivTwoRadius LeanPool.Puiseux.AlgClosed LeanPool.RiemannRochFunctionFields.CoordinateFree.RiemannRoch
+          lake build VD.AlgebraicDependence.GrowthField VD.LLD.LogDerivTwoRadius VD.SMT.ProximityEstimates VD.MathlibSubmitted.DivisorDeriv LeanPool.Puiseux.AlgClosed LeanPool.RiemannRochFunctionFields.CoordinateFree.RiemannRoch
       - name: Build combined bridges
         working-directory: unified
         run: |
