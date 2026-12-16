@@ -1,4 +1,4 @@
-# R45 publication gates — 16 December 2026
+# R48 publication gates — 16 December 2026
 
 **Candidate full classical argument; not a verified solution.** Internal mathematical audit, not an independent referee report.
 
@@ -50,3 +50,12 @@ R40 also makes explicit the total good-radius displacement bound 3/T(s_j,x), suf
 - Exact R44 local regression: 100 identities and regularity checks passed; reproducible code and actual output in paper/R44-primitive-recursion.md.
 
 Outstanding for full Lean proof: local Newton–Puiseux or equivalent tame valued extension theory; algebraic base descent and minimal-degree fixed-field argument; curve local geometry and jet separation or algebraic rank proof; identification of local-root characteristic with the meromorphic coefficient characteristic; algebroid two-radius logarithmic derivative; proof of all exceptional-set and proximity bounds and final exact target assembly. This is not a finite list of already-proved Lean obligations. The classical argument still needs independent expert review. No external submission or breakthrough claim has been made.
+
+## R46–R48 library integration
+
+- [Formal library integration note](paper/R48-formal-library-integration.md): pinned Newton–Puiseux and intrinsic Riemann–Roch source proofs, bridge statements and exact verification boundary.
+- [Puiseux bridge](puiseux-bridge/MalmquistPuiseux.lean), [run 49758414517](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49758414517): queued at last check.
+- [Riemann–Roch bridge](rr-bridge/MalmquistRR.lean), [run 49758331022](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49758331022): queued at last check.
+- [Unified local algebra run 49758501977](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49758501977): queued at last check. Both bridge sources are compiled in one file against pinned LeanPool v4.36. This is not yet a unified build with ProjectVD or the old core.
+
+The external projects have substantive proof code, but our imported proofs and new wrappers still require CI confirmation. No new verified-theorem count is claimed. The exact conjecture remains unproved in Lean; the classical argument awaits independent review. The previous no-go decision for a certified breakthrough remains unchanged.
