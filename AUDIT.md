@@ -1,4 +1,4 @@
-# R40 publication gates — 16 December 2026
+# R45 publication gates — 16 December 2026
 
 **Candidate full classical argument; not a verified solution.** Internal mathematical audit, not an independent referee report.
 
@@ -6,19 +6,19 @@
 | --- | --- |
 | Exact source statement | checked against Eremenko's October 2026 note |
 | Meromorphic growth-field bridge and target proposition definition | passed R36 CI; definition is not a proof |
-| Algebroid height normalization and logarithmic derivative | classical proofs in manuscript; not fully formalized |
-| Sequential small field | classical proof and partial Lean; full link between growth and algebraic closure still missing |
+| Algebroid height normalization and logarithmic derivative | R45 local-root formulation removes global analytic cover dependency; local analytic proof not fully formalized |
+| Sequential small field | R43–R44 coefficient-membership theorems submitted to CI; full analytic characteristic equivalence remains unproved in Lean |
 | Fuchsian compositum/finite descent | classical proof; actual Laurent-order core passed R36 CI |
 | Algebraic base descent | R28 proof; not fully formalized |
 | Minimal conjugate degree | classical argument, pairwise independence only |
 | Model-theoretic independence | **removed**, R39 finite-jet separation; alternative R40 additive-relation rank proof |
-| Puiseux specialization and finite exceptional locus | classical argument; not fully formalized |
+| Puiseux specialization and finite exceptional locus | R44 triangular recursion and R45 local-root argument; actual specialization and Newton–Puiseux not fully formalized |
 | Trace cancellation and separation | R38–R39 classical proof; new Lean root-of-unity and Vandermonde core submitted to CI |
 | Growth contradiction | classical argument, analytic/geometric Lean assembly outstanding |
 | R36 core CI | passed, run 49748650355, 25 named theorems, 51 audited declarations |
-| R39 core CI | run 49751550421, Python passed, Lean in progress at last check |
+| R39 core CI | run 49751550421, Python passed, Lean failed three elaboration checks; R41 fixes submitted |
 | R39 manuscript | PDF successfully compiled, run 49751326343 |
-| R40 manuscript | submitted to PDF workflow run 49752057565; pending at last check |
+| R40 manuscript | PDF successfully compiled, run 49752057565 |
 | Independent specialist review | not completed |
 | Priority and original 1941 text | not established; source unavailable for full-text comparison |
 | Final authorship and AI disclosure | not approved |
@@ -29,15 +29,24 @@
 
 R39 removes the need to invoke Hrushovski's order-one dichotomy: pairwise independence supplies pairwise independent cotangent directions at a smooth point of the tuple locus. Finite jet conditions and a Vandermonde system separate the trace from the small field. R40 gives a second proof using field derivations and a uniform bound n(n−1) on the space of additive relations. These are standard-style algebraic arguments related to classical web geometry; novelty is not claimed for general finite-rank methods.
 
-R40 also makes explicit the total good-radius displacement bound 3/T(s_j,x), sufficient for B⊂S. The full classical proof is consolidated in paper/preprint.tex. No unresolved conjecture is invoked as an intermediate lemma in the written argument; its correctness is still subject to specialist scrutiny, particularly base descent and the analytic specialization/growth estimates.
+R40 also makes explicit the total good-radius displacement bound 3/T(s_j,x), sufficient for B⊂S. The current classical candidate is consolidated in paper/preprint.tex (R45). No unresolved conjecture is invoked as an intermediate lemma in the written argument; its correctness is still subject to specialist scrutiny, particularly base descent and the analytic specialization/growth estimates.
 
 ## Reproducibility
 
 - [Verified R36 core](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49748650355): 25 printed named theorems; 51 declarations audited, only propext, Classical.choice, Quot.sound.
 - [Verified R36 ProjectVD bridge](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49748437377): genuine meromorphic field and target definition.
-- [R39 Lean and regression](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49751550421): new theorem checks not yet confirmed at the time of this note.
+- [R39 Lean and regression](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49751550421): three Lean errors, fixed in R41; regression passed.
 - [R39 PDF](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49751326343): success.
 - Local exact checks: 126 nonzero Vandermonde determinants, dependent triple regression, and 10,285 eligible dimension inequalities (verification/check_r39.py).
-- [R40 PDF](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49752057565): pending at time of note.
+- [R40 PDF](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49752057565): success.
 
 **Release decision:** suitable for specialist review as an explicit candidate, not an announcement of a verified breakthrough. A green build of the limited core cannot establish the conjecture. No external submission has been made.
+
+## R45 current release boundary
+
+- [R44 core](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49756500005): queued at last check. Contains new cyclic Laurent trace and formal primitive coefficient recursion; not yet certified.
+- [R44 bridge](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49756655624): queued at last check. Contains minimal-polynomial coefficient characterizations of both growth fields; not yet certified.
+- [R45 manuscript](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49756911437): queued at last check. New local-root presentation avoids global analytic-cover formalization.
+- Exact R44 local regression: 100 identities and regularity checks passed; reproducible code and actual output in paper/R44-primitive-recursion.md.
+
+Outstanding for full Lean proof: local Newton–Puiseux or equivalent tame valued extension theory; algebraic base descent and minimal-degree fixed-field argument; curve local geometry and jet separation or algebraic rank proof; identification of local-root characteristic with the meromorphic coefficient characteristic; algebroid two-radius logarithmic derivative; proof of all exceptional-set and proximity bounds and final exact target assembly. This is not a finite list of already-proved Lean obligations. The classical argument still needs independent expert review. No external submission or breakthrough claim has been made.
