@@ -92,6 +92,16 @@ theorem reduced_dimension_gap (d w f m U C : ℝ)
   have h3 : m * w + 2 * w ≤ U := by nlinarith [h2, hU]
   linarith
 
+
+-- The combinatorial dimension lower bound, now instantiated at
+-- the actual binomial coefficient rather than supplied as a hypothesis.
+theorem symmetric_space_lower_bound (d n : ℕ) (hd : 1 ≤ d) :
+    (d : ℝ)^n / (n.factorial : ℝ) ≤
+      ((d + n - 1).choose n : ℝ) := by
+  have he : d + n - 1 + 1 - n = d := by omega
+  simpa only [he, Nat.cast_pow] using
+    (Nat.pow_le_choose (α := ℝ) n (d + n - 1))
+
 end MalmquistCore
 
 #print axioms MalmquistCore.monic_pole_bound
@@ -101,3 +111,5 @@ end MalmquistCore
 #print axioms MalmquistCore.cancellation_kernel_dimension
 #print axioms MalmquistCore.cancellation_not_all_constants
 #print axioms MalmquistCore.reduced_dimension_gap
+
+#print axioms MalmquistCore.symmetric_space_lower_bound
