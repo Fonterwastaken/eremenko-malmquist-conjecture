@@ -57,8 +57,36 @@ theorem exists_placeLaurentEmbedding (P : FunctionField.Place k K) :
     rw [d.laurentEmbedding_on_ring hsep]
     rw [PowerSeries.coeff_coe, if_pos hi]
 
+
+-- Select one expansion per place, rather than a different one for
+-- every jet row. This applies RR to actual constructed expansions.
+set_option synthInstance.maxHeartbeats 200000 in
+set_option maxHeartbeats 1000000 in
+theorem exists_actual_place_rr_jet
+    (D : FunctionField.Divisor k K) (rows : ℕ)
+    (place : Fin rows → FunctionField.Place k K) (exponent : Fin rows → ℤ)
+    (hD : (rows : ℤ) + 1 <
+      FunctionField.Divisor.deg k K D + 1 - (FunctionField.genus k K : ℤ)) :
+    ∃ (e : FunctionField.Place k K → K →+* LaurentSeries k),
+      (∀ P c, e P (algebraMap k K c) = HahnSeries.single 0 c) ∧
+      (∀ P, ∃ t : P.toValuationSubring, Irreducible t ∧
+        e P (t : K) = HahnSeries.single 1 1) ∧
+      (∀ P x, x ∈ P.toValuationSubring →
+        ∀ i : ℤ, i < 0 → (e P x).coeff i = 0) ∧
+      ∃ f : FunctionField.RRspace k K D, f ≠ 0 ∧
+        ∀ i, (e (place i) (f : K)).coeff (exponent i) = 0 := by
+  classical
+  choose t e ht hc hu hr using fun P : FunctionField.Place k K =>
+    exists_placeLaurentEmbedding k K P
+  refine ⟨e, hc, fun P => ⟨t P, ht P, hu P⟩, hr, ?_⟩
+  exact MalmquistRR.exists_nonzero_rrLaurentJet k K D rows
+    (fun i => e (place i)) (fun i => hc (place i)) exponent hD
+
+
 end
 end MalmquistGeometry
 
 #print axioms MalmquistGeometry.intrinsic_place_dvr
 #print axioms MalmquistGeometry.exists_placeLaurentEmbedding
+
+#print axioms MalmquistGeometry.exists_actual_place_rr_jet
