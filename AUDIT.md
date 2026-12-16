@@ -93,3 +93,10 @@ Full EremenkoTarget remains unproved in Lean. No breakthrough announcement, inde
 - [R69 verified checkpoint and exact outstanding theorem dependencies](paper/R69-verification.md).
 
 Full EremenkoTarget remains unproved in Lean. No independent review, priority determination or external submission has been completed. Do not announce a certified solution.
+
+## R77 checkpoint (supersedes earlier status notes)
+
+- [R77 local expansion and verification](paper/R77-local-expansion-and-verification.md): classical residue-extraction lemma and order compatibility; R75/R76 Lean source is submitted, not yet certified.
+- [R76 core](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49790790658): regression passed; Lean job in progress at last check.
+- [R77 RR bridge](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49791014863), [combined local algebra](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49791014813), [full integration](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49791014897): in progress at last check. Prior R74 RR failed on a non-definitional algebraMap representation; R77 uses the actual Mathlib C equality theorem.
+- Exact release gate remains NO-GO: the actual final proof source unified/MalmquistProof.lean is absent. Full target, specialist review and priority verification are not complete. Do not announce a certified breakthrough.
