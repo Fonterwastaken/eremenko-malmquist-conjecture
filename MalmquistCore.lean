@@ -665,6 +665,48 @@ theorem primitiveCoeff_mem_subring {F : Type*} [Field F]
       · exact hD _ (ih _ (by omega))
       · exact R.zero_mem
 
+
+-- R51: irreducibility under scalar extension identifies the actual
+-- minimal polynomial. The preservation of irreducibility under
+-- regular scalar extension is a separate geometric/algebraic lemma.
+theorem minpoly_map_eq_of_irreducible
+    {B J E : Type*} [Field B] [Field J] [Field E]
+    [Algebra B J] [Algebra J E] [Algebra B E] [IsScalarTower B J E]
+    (x : E) (hx : IsIntegral B x)
+    (hirr : Irreducible ((minpoly B x).map (algebraMap B J))) :
+    (minpoly B x).map (algebraMap B J) = minpoly J x := by
+  apply minpoly.eq_of_irreducible_of_monic hirr
+  · rw [Polynomial.aeval_map_algebraMap, minpoly.aeval]
+  · exact (minpoly.monic hx).map _
+
+-- The nonconstant witness in R51 is necessarily a coefficient of
+-- the genuine minimal polynomial. This is stronger than assuming
+-- the existence of a nonconstant member of a descended field.
+theorem minpoly_has_nonbase_coefficient
+    {B J E : Type*} [Field B] [Field J] [Field E]
+    [Algebra B J] [Algebra J E] [Algebra B E] [IsScalarTower B J E]
+    (x : E) (hx : IsIntegral J x) (htrans : ¬ IsIntegral B x) :
+    ∃ i : ℕ, (minpoly J x).coeff i ∉ Set.range (algebraMap B J) := by
+  classical
+  by_contra! h
+  exact htrans (integral_of_minpoly_coeff_lift x hx h)
+
+-- R51: an actual polynomial descending from two intermediate
+-- fields has every coefficient in their intersection.
+theorem common_polynomial_coeff_mem_inf
+    {B E : Type*} [Field B] [Field E] [Algebra B E]
+    (H₁ H₂ : IntermediateField B E)
+    (p : Polynomial E) (p₁ : Polynomial H₁) (p₂ : Polynomial H₂)
+    (h₁ : p₁.map (algebraMap H₁ E) = p)
+    (h₂ : p₂.map (algebraMap H₂ E) = p) (i : ℕ) :
+    p.coeff i ∈ H₁ ⊓ H₂ := by
+  change p.coeff i ∈ H₁ ∧ p.coeff i ∈ H₂
+  constructor
+  · rw [← h₁, Polynomial.coeff_map]
+    exact (p₁.coeff i).property
+  · rw [← h₂, Polynomial.coeff_map]
+    exact (p₂.coeff i).property
+
 end MalmquistCore
 
 #print axioms MalmquistCore.monic_pole_bound
@@ -714,3 +756,7 @@ end MalmquistCore
 
 #print axioms MalmquistCore.primitiveCoeff_equation
 #print axioms MalmquistCore.primitiveCoeff_mem_subring
+
+#print axioms MalmquistCore.minpoly_map_eq_of_irreducible
+#print axioms MalmquistCore.minpoly_has_nonbase_coefficient
+#print axioms MalmquistCore.common_polynomial_coeff_mem_inf
