@@ -225,6 +225,36 @@ theorem phiAlgebroidField_iff_minpoly_bigO
         (isGrowthClass_isBigO le_rfl hphi) ha.isAlgebraic
     exact ⟨⟨a, hm⟩, rfl⟩
 
+
+-- R50: the actual original growth field is contained in the
+-- sequential field whenever phi is small along the chosen radii.
+-- No assumed closure or symbolic predicate is used here.
+theorem phi_mem_implies_sequential_mem
+    (phi : ℝ → ℝ) (hphi : (1 : ℝ → ℝ) =O[atTop] phi)
+    (R : ℝ → ℕ → ℝ) (H : ℕ → ℝ)
+    (hR : ∀ c ∈ Set.Ico (0 : ℝ) 1, Tendsto (R c) atTop atTop)
+    (hH : Tendsto H atTop atTop)
+    (hsmall : SeqSmall R H phi) (x : AlgebroidField)
+    (hx : x ∈ phiAlgebroidField phi hphi) :
+    x ∈ sequentialAlgebroidField R H hR hH := by
+  apply (sequentialAlgebroidField_iff_minpoly_small R H hR hH x).2
+  intro i c hc
+  have hb := (phiAlgebroidField_iff_minpoly_bigO phi hphi x).1 hx i
+  exact (hb.comp_tendsto (hR c hc)).trans_isLittleO (hsmall c hc)
+
+-- Exact criterion for excluding the chosen witness from the actual
+-- sequential small field. It suffices that a single minimal
+-- coefficient is not small along one of the selected sequences.
+theorem not_sequential_mem_of_coefficient
+    (R : ℝ → ℕ → ℝ) (H : ℕ → ℝ)
+    (hR : ∀ c ∈ Set.Ico (0 : ℝ) 1, Tendsto (R c) atTop atTop)
+    (hH : Tendsto H atTop atTop) (x : AlgebroidField) (i : ℕ)
+    (hc : ¬ SeqSmall R H
+      (MeromorphicOn.FunctionRing.characteristic ((minpoly MerField x).coeff i))) :
+    x ∉ sequentialAlgebroidField R H hR hH := by
+  intro hx
+  exact hc ((sequentialAlgebroidField_iff_minpoly_small R H hR hH x).1 hx i)
+
 end
 
 end MalmquistVD
@@ -244,3 +274,6 @@ end MalmquistVD
 #print axioms MalmquistVD.sequentialAlgebroidField_iff_minpoly_small
 
 #print axioms MalmquistVD.phiAlgebroidField_iff_minpoly_bigO
+
+#print axioms MalmquistVD.phi_mem_implies_sequential_mem
+#print axioms MalmquistVD.not_sequential_mem_of_coefficient
