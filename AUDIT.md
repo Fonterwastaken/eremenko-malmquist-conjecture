@@ -1,29 +1,33 @@
-# Publication gates — R15
+# R18 publication gates — 16 December 2026
 
-This is a research candidate, not an accepted proof. The full theorem is not formalized in Lean. No independent review has taken place. The paper must be read as a proposed argument.
+**Candidate classical argument; not a verified solution.** The following records an internal adversarial audit, not a referee report.
 
 | Gate | State |
 | --- | --- |
-| Source statement, Eremenko (5 Oct 2026) | checked |
-| Arithmetic core | Lean source, compilation pending |
-| Finite regression checks | previous local log supplied |
-| Fuchsian compositum/finite descent | classical argument, reviewer needed |
-| DCF0 base change and largest Fuchsian subfield | reviewer needed |
-| Order-one dichotomy and nonorthogonality witness | reviewer needed |
-| Minimal conjugate degree | reviewer needed |
-| Puiseux specialization and exceptional sets | reviewer needed |
-| Algebroid Nevanlinna normalization | reviewer needed |
-| Full theorem in Lean | not formalized |
-| Independent review, priority, attribution and AI disclosure | not completed |
+| Exact problem statement and scope | checked against Eremenko pp. 3–4 |
+| Valiron (20) and (21) | checked against original pp. 29–30 |
+| Characteristic normalization and small-field construction | expanded in R16 |
+| Fuchsian compositum/finite descent | argument supplied; external review outstanding |
+| DCF0 base descent | argument supplied; external review outstanding |
+| Order-one dichotomy and witness | source checked; application supplied; external review outstanding |
+| Minimal conjugate degree | argument supplied; external review outstanding |
+| Puiseux specialization and exceptional poles | expanded in R16; external review outstanding |
+| Symmetric cancellation | dimension proof, exact constructive cases and partial Lean source |
+| Local Python regression | R14 1386 cases, R15 1320 cases, R17 five constructive cases passed |
+| Lean compilation and axiom checks | check current GitHub Actions; no green run asserted here |
+| Full conjecture in Lean | not formalized |
+| Independent specialist review | not completed |
+| Priority / original 1941 full-text comparison | not completed |
+| Final authorship and AI disclosure | not approved |
+| Journal or preprint submission | not performed |
 
-A green CI run does not close the open mathematical review gates. No final release tag or external submission should be made solely on that basis.
+## Critical reviewer checklist
 
-## Reviewer checklist
+1. Confirm descent of the unique largest Fuchsian field over an arbitrary algebraically closed differential parameter field and separable recovery from the fiber relation.
+2. Confirm the use of model-theoretic nonorthogonality with an algebraically closed common parameter field and the pairwise-to-joint independence consequence.
+3. Check minimality of the conjugate degree and the fixed field construction inside the relative algebraic closure of S(x).
+4. Check that the local Laurent-field embeddings preserve the distinct conjugate tuples and the full polar Puiseux cycle, including when non-small meromorphic coefficients have poles.
+5. Check finite coefficient spreading out, valuation normalization and the exceptional-pole estimate with multiplicities.
+6. Compare the method with the original 1941 paper and subsequent research.
 
-* Check that the Fuchsian compositum argument handles each place of the normalization and that base extension preserves regularity.
-* Check that the canonical largest subfield relation descends via dcl(B)=B, and that the finite algebraic system indeed gives a nonconstant rational function over B.
-* Check the exact Hrushovski/Rosen dichotomy and the nonorthogonality witness after algebraically closing the parameter field.
-* Check that the conjugates counted over kS embed into the same Puiseux field with fixed coefficient germs, and remain distinct.
-* Check finite coefficient spreading out, local formal differentiation, and the bound on bad fibers; no poles of arbitrary large meromorphic functions are allowed in the exceptional set.
-* Check all normalized pole counts on a common finite cover and Valiron's exact hypotheses.
-* Check originality relative to Malmquist 1941, Eremenko 1982, and later literature.
+Do not infer the conjecture from the Lean arithmetic/linear-algebra checks. A successful CI run is a necessary reproducibility step for those fragments, not sufficient for a mathematical publication claim.
