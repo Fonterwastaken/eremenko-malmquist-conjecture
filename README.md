@@ -1,6 +1,6 @@
 # Eremenko–Malmquist conjecture
 
-**R40 review manuscript — 16 December 2026.**
+**R45 review manuscript — 16 December 2026.**
 
 This repository investigates the conjecture in Alexandre Eremenko's [October 2026 note](https://www.math.purdue.edu/~eremenko/dvi/malm1.pdf). It now contains a candidate classical proof using Fuchsian descent, minimal conjugate degree, finite-jet separation of pairwise independent conjugates, cyclic trace cancellation and algebroid growth estimates. R39 eliminates the previous dependence on differential model theory. R40 gives an alternative algebraic separation argument via a finite-rank bound for additive relations.
 
@@ -8,9 +8,11 @@ This repository investigates the conjecture in Alexandre Eremenko's [October 202
 
 ## Current files
 
-- [Consolidated classical manuscript (R40)](paper/preprint.tex)
+- [Consolidated classical manuscript (R45)](paper/preprint.tex)
 - [R39 finite-jet trace separation](paper/R39-jet-trace-separation.md)
 - [R40 algebraic finite-rank alternative](paper/R40-algebraic-trace-rank.md)
+- [R44 triangular primitive recursion](paper/R44-primitive-recursion.md)
+- [R45 local-root characteristic and exceptional set](paper/R45-local-root-characteristic.md)
 - [R28 algebraic base descent](paper/R28-base-descent.md)
 - [R29 integral-basis argument](paper/R29-one-pole.md)
 - [R31 characteristic normalization](paper/R31-normalization-and-low-degree.md)
@@ -26,8 +28,8 @@ Historical R23–R37 manuscripts and notes are retained for transparency; model-
 - [R36 core run 49748650355](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49748650355): build and axiom audit passed, 25 named theorems, 51 audited declarations, standard axioms only.
 - [R36 ProjectVD run 49748437377](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49748437377): passed; the target proposition is defined, not proved.
 - [R39 PDF run 49751326343](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49751326343): success.
-- [R39 core run 49751550421](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49751550421): new root-of-unity and Vandermonde lemmas; consult actual status.
-- [R40 PDF run 49752057565](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49752057565): consult actual status.
+- [R39 core run 49751550421](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49751550421): failed on three elaboration errors; repaired in R41.
+- [R40 PDF run 49752057565](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49752057565): success.
 - R39 exact local checks: 126 determinants, dependent triple, 10,285 eligible dimension inequalities. These are regressions, not a proof of the conjecture.
 
 ## Reproduction
@@ -37,3 +39,13 @@ Core: install elan, then `lake update`, `lake exe cache get`, `lake build`, `lak
 ## Release status
 
 The classical argument is ready to be scrutinized by specialists. Full formalization of algebroid characteristics and logarithmic derivative, base descent, curve/local completion geometry, finite-cover Puiseux specialization and the final assembly are still missing. No independent review or historical priority determination has been completed. No journal/preprint-server submission or external communication has been made. The repository is public at the owner's request, not a certified breakthrough announcement.
+
+## R41–R45 verification
+
+- R41 repaired the missing division-positivity arguments and the Vandermonde dot-product rewrite from the failed R39 run.
+- R42 implements cyclic rotations and regularity of their trace on actual Laurent series.
+- R43–R44 add the algebraic-closure characterization by minimal-polynomial coefficients for the sequential and original phi-growth fields. The new bridge run [49756655624](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49756655624) was queued at the last check; no new green status is claimed.
+- R44 implements the triangular coefficient recursion for a formal primitive and regularity over a fixed derivation-stable subring. Exact local SymPy regression passed 100 coefficient identities and regularity checks; see the R44 note. The latest core run [49756500005](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49756500005) was queued at the last check. Core CI now ignores changes to the separate ProjectVD bridge and includes the R39 regression script.
+- R45 replaces global analytic cover constructions by local Puiseux root valuations and finite embedding averages, with an exceptional set defined directly by finitely many small meromorphic coefficients. The new PDF run [49756911437](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49756911437) was queued at the last check.
+
+Last verified baseline remains the R36 core (25 named theorems) and the R36 bridge. Full Lean verification and independent specialist review are not complete. The R45 manuscript is a classical research candidate, not an announced or certified solution.
