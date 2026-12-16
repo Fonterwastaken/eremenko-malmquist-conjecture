@@ -4,6 +4,10 @@ on:
     branches: [main]
     paths:
       - 'unified/**'
+      - 'vd-bridge/**'
+      - 'rr-bridge/**'
+      - 'puiseux-bridge/**'
+      - 'MalmquistCore.lean'
       - '.github/workflows/unified.yml'
   workflow_dispatch:
 permissions:
@@ -32,6 +36,9 @@ jobs:
           assert open('lean-toolchain').read().strip() == 'leanprover/lean4:v4.36.0'
           PY
           lake exe cache get
+      - name: Apply explicit local compatibility edits
+        working-directory: unified
+        run: python patch_leanpool.py
       - name: Build all selected upstream theories
         working-directory: unified
         run: |
