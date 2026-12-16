@@ -798,8 +798,8 @@ theorem derivation_stable_subring_sup {E : Type*} [Field E]
     · apply Subring.closure_le.mpr
       intro x hx
       rcases hx with hx | hx
-      · exact le_sup_left hx
-      · exact le_sup_right hx
+      · exact (show R ≤ R ⊔ S from le_sup_left) hx
+      · exact (show S ≤ R ⊔ S from le_sup_right) hx
   rw [heq]
   apply derivation_stable_subring_closure
   intro x hx
