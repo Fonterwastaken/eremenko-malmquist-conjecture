@@ -895,6 +895,8 @@ theorem actualAlgebroidDerivation_on_merField (a : MerField) :
   letI : CharZero MerField := Algebra.charZero_of_charZero ℂ MerField
   exact algebraicExtensionDerivation_extends a
 
+set_option synthInstance.maxHeartbeats 200000 in
+set_option maxHeartbeats 1000000 in
 theorem stableMeromorphicSubfield_algClosure_deriv_stable
     (S : IntermediateField ℂ MerField)
     (hS : IsDifferentialSubfield meromorphicDerivation S) :
