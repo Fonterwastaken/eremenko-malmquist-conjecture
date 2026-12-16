@@ -90,6 +90,8 @@ noncomputable def sequentialAlgebroidField (R : ℝ → ℕ → ℝ) (H : ℕ �
     IntermediateField (sequentialMeromorphicField R H hR hH) AlgebroidField :=
   algebraicClosure _ _
 
+set_option synthInstance.maxHeartbeats 200000 in
+set_option maxHeartbeats 1000000 in
 theorem sequentialAlgebroidField_isAlgClosure (R : ℝ → ℕ → ℝ) (H : ℕ → ℝ)
     (hR : ∀ c ∈ Set.Ico (0 : ℝ) 1, Tendsto (R c) atTop atTop)
     (hH : Tendsto H atTop atTop) :
@@ -284,7 +286,7 @@ theorem gaussNorm_linear_factor {F : Type*} [Field F]
     · subst i
       simpa [p, Polynomial.coeff_sub, v.map_one] using (le_max_left (1 : ℝ) (v x))
     have hz : p.coeff i = 0 := by
-      simp [p, Polynomial.coeff_sub, Polynomial.coeff_X, Polynomial.coeff_C, h0, h1]
+      simp [p, Polynomial.coeff_sub, Polynomial.coeff_X, Polynomial.coeff_C, h0, h1, Ne.symm h0, Ne.symm h1]
     rw [hz, map_zero]
     exact zero_le_one.trans (le_max_left _ _)
   · apply max_le
