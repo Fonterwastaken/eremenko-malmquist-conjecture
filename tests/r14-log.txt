@@ -1,0 +1,8 @@
+Dimension bound: 1386 exact cases PASS
+Formal coordinate e=2: coefficients 0..12 PASS
+Formal coordinate e=3: coefficients 0..12 PASS
+Formal coordinate e=4: coefficients 0..12 PASS
+Formal coordinate e=5: coefficients 0..12 PASS
+Formal coordinate e=6: coefficients 0..12 PASS
+Explicit two-branch cancellation PASS
+Cubic identity PASS
