@@ -725,7 +725,7 @@ theorem valuationSubring_exists_extension
       apply Subtype.ext
       change f (x⁻¹) * f x = 1
       rw [← map_mul, inv_mul_cancel₀ hx0, map_one]
-    have ha : IsUnit a := IsUnit.of_map (g.codRestrict W.toSubring hW) hu
+    have ha : IsUnit a := IsUnit.of_map (g.codRestrict W.toSubring hW) a hu
     obtain ⟨a', ha'⟩ := isUnit_iff_exists_inv.mp ha
     have hm : x⁻¹ * (a' : K) = 1 := congrArg Subtype.val ha'
     have he : (a' : K) = x := by
