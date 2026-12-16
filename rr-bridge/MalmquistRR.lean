@@ -57,7 +57,8 @@ theorem actual_rr_kernel (D : FunctionField.Divisor k K) (rows : ℕ)
 -- Constructing the embeddings from intrinsic places is a separate
 -- local-geometry obligation.
 def rrLaurentJetMap (D : FunctionField.Divisor k K) (rows : ℕ)
-    (expansion : Fin rows → K →ₐ[k] LaurentSeries k)
+    (expansion : Fin rows → K →+* LaurentSeries k)
+    (hconstant : ∀ i c, expansion i (algebraMap k K c) = HahnSeries.single 0 c)
     (exponent : Fin rows → ℤ) :
     FunctionField.RRspace k K D →ₗ[k] (Fin rows → k) where
   toFun f i := (expansion i (f : K)).coeff (exponent i)
@@ -71,33 +72,34 @@ def rrLaurentJetMap (D : FunctionField.Divisor k K) (rows : ℕ)
     funext i
     change (expansion i (c • (f : K))).coeff (exponent i) =
       c • (expansion i (f : K)).coeff (exponent i)
-    rw [Algebra.smul_def, map_mul, AlgHom.commutes, ← HahnSeries.C_eq_algebraMap]
-    simp only [HahnSeries.C_apply, smul_eq_mul]
+    rw [Algebra.smul_def, map_mul, hconstant]
     exact HahnSeries.coeff_single_zero_mul
 
 theorem rrLaurentJetMap_kernel (D : FunctionField.Divisor k K) (rows : ℕ)
-    (expansion : Fin rows → K →ₐ[k] LaurentSeries k)
+    (expansion : Fin rows → K →+* LaurentSeries k)
+    (hconstant : ∀ i c, expansion i (algebraMap k K c) = HahnSeries.single 0 c)
     (exponent : Fin rows → ℤ)
     (hD : (rows : ℤ) + 1 <
       FunctionField.Divisor.deg k K D + 1 - (FunctionField.genus k K : ℤ)) :
-    1 < Module.finrank k (LinearMap.ker (rrLaurentJetMap k K D rows expansion exponent)) :=
+    1 < Module.finrank k (LinearMap.ker (rrLaurentJetMap k K D rows expansion hconstant exponent)) :=
   actual_rr_kernel k K D rows hD _
 
 -- The kernel bound produces an actual nonzero rational function
 -- satisfying all the given Laurent/Taylor coefficient constraints.
 set_option maxHeartbeats 1000000 in
 theorem exists_nonzero_rrLaurentJet (D : FunctionField.Divisor k K) (rows : ℕ)
-    (expansion : Fin rows → K →ₐ[k] LaurentSeries k)
+    (expansion : Fin rows → K →+* LaurentSeries k)
+    (hconstant : ∀ i c, expansion i (algebraMap k K c) = HahnSeries.single 0 c)
     (exponent : Fin rows → ℤ)
     (hD : (rows : ℤ) + 1 <
       FunctionField.Divisor.deg k K D + 1 - (FunctionField.genus k K : ℤ)) :
     ∃ f : FunctionField.RRspace k K D, f ≠ 0 ∧
       ∀ i, (expansion i (f : K)).coeff (exponent i) = 0 := by
-  let L := rrLaurentJetMap k K D rows expansion exponent
+  let L := rrLaurentJetMap k K D rows expansion hconstant exponent
   letI : FiniteDimensional k (FunctionField.RRspace k K D) := by
     rw [FunctionField.RRspace_eq_chart]
     infer_instance
-  have hdim := rrLaurentJetMap_kernel k K D rows expansion exponent hD
+  have hdim := rrLaurentJetMap_kernel k K D rows expansion hconstant exponent hD
   have hx : ∃ f : LinearMap.ker L, f ≠ 0 := by
     by_contra! h
     have hker : LinearMap.ker L = ⊥ := by
