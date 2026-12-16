@@ -1,10 +1,10 @@
 # A candidate proof of Eremenko's generalization of Malmquist's theorem
 
-R15 review draft — 16 December 2026. **Research draft, not independently reviewed or fully formalized.**
+R18 integrated review draft — 16 December 2026. **Research draft, not independently reviewed or fully formalized.**
 
 ## Statement and conventions
 
-Let k be the meromorphic function field on C, K its algebraic closure, and D=d/dz. Use the normalized algebroid Nevanlinna characteristic T=m+N (up to bounded terms). Let phi be positive, continuous and nondecreasing with phi(r+1/phi(r))=O(phi(r)), and B={f in K:T(r,f)=O(phi(r))}. Eremenko proves B is an algebraically closed differential field. Suppose A/B is a differential function field of one variable embedded in K over B. The proposed conclusion is that A contains a differential subfield H/B of transcendence degree one all of whose local rings (over B) are D-stable. Call such a field Fuchsian.
+Let k be the meromorphic function field on C, K its algebraic closure, and D=d/dz. Use the degree-normalized projective characteristic of the primitive minimal polynomial as a continuous nondecreasing representative T. By Valiron's Theorem I it agrees with the sheet-averaged m+N up to O_f(1), including the normalized origin term. All estimates below are invariant under these bounded changes of representative. Let phi be positive, continuous and nondecreasing with phi(r+1/phi(r))=O(phi(r)), and B={f in K:T(r,f)=O(phi(r))}. Eremenko proves B is an algebraically closed differential field. Suppose A/B is a differential function field of one variable embedded in K over B. The proposed conclusion is that A contains a differential subfield H/B of transcendence degree one all of whose local rings (over B) are D-stable. Call such a field Fuchsian.
 
 ## 1. Descent of Fuchsian subfields
 
@@ -77,9 +77,19 @@ Consequently T(R_j(c),u)=o(H_j) for every c<1. Hence u belongs to S, contradicti
 
 ## Review status
 
-The proposed argument now gives a classical proof chain with no deliberately assumed instance of the conjecture. It uses established deep theorems rather than proving them from first principles. Its most important review targets are the DCF0 base-descent argument, the exact use of geometric triviality, the finite coefficient-model / Puiseux specialization argument, and normalization of the algebroid growth estimates. These have not received independent specialist review. The Lean source in this archive covers only arithmetic and algebraic fragments and has not been compiled. The finite Python checks cannot certify the proof. Originality, including comparison with the complete 1941 Malmquist paper, remains unverified. No external submission has been made.
+The proposed argument gives a classical proof chain with no deliberately assumed instance of the conjecture. It uses established deep theorems rather than proving them from first principles. Its most important review targets are the DCF0 base-descent argument, the exact use of geometric triviality, the finite coefficient-model / Puiseux specialization argument, and normalization of the algebroid growth estimates. These have not received independent specialist review. The Lean source covers only arithmetic and linear-algebra fragments. Its compilation status is recorded separately in CI; it does not formalize the classical proof chain. The finite Python checks cannot certify the proof. Originality, including comparison with the complete 1941 Malmquist paper, remains unverified. No external submission to a journal, preprint server, or researcher has been made. The repository itself is public, with the work explicitly labeled as an unreviewed candidate.
+
+## Technical supplements and reproducibility
+
+The companion R16 audit (paper/R16-audit.md) supplies the full characteristic convention, finite coefficient spreading-out and local specialization argument, and additional detail on the model-theoretic and descent steps. R15-addendum.md gives the alternative smaller polynomial cancellation space. The latter is optional for the proof, and its dimension estimate is supplemented by exact constructive examples in tests/check_r17.py.
+
+The proof depends on standard algebraic geometry (smooth projective curve models, Riemann–Roch, finite separable morphisms and properness), DCF0 (quantifier elimination, the algebraic closure description and the order-one dichotomy), Seidenberg's normalization result, and Valiron's algebroid estimates. None is claimed as a new theorem here. The proposed contribution is their combination via minimal conjugate degree and symmetric cancellation of a polar Puiseux orbit. A full comparison with Malmquist's 1941 paper and independent verification of the candidate argument remain outstanding.
 
 ## References
+
+- J. Malmquist, Sur les fonctions à un nombre fini de branches satisfaisant à une équation différentielle du premier ordre, Acta Mathematica 74 (1941), 175–196, doi:10.1007/BF02392253 (bibliographic record verified; full text not obtained).
+- A. Eremenko, Meromorphic solutions of algebraic differential equations, Russian Math. Surveys 37(4) (1982), 61–95, doi:10.1070/RM1982v037n04ABEH003967.
+
 
 - A. Eremenko, A generalization of Malmquist's Theorem of 1941 (5 Oct 2026): https://www.math.purdue.edu/~eremenko/dvi/malm1.pdf
 - A. Eremenko, Malmquist's theorem on algebroid solutions of first order differential equations (2021): https://www.math.purdue.edu/~eremenko/dvi/malm.pdf
