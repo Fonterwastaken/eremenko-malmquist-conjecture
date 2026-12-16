@@ -1,0 +1,60 @@
+name: Unified local algebra bridge
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'puiseux-bridge/**'
+      - 'rr-bridge/**'
+      - '.github/workflows/local-algebra.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  local-algebra:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: LeanPool/lean-pool
+          ref: 2a841d4689dc29eaf48e9387c22d2f1cdadf2af1
+          path: lean-pool
+          persist-credentials: false
+      - name: Install pinned toolchain
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build both upstream results on the same toolchain
+        working-directory: lean-pool
+        run: |
+          lean --version
+          lake exe cache get
+          lake build LeanPool.Puiseux.AlgClosed LeanPool.RiemannRochFunctionFields.CoordinateFree.RiemannRoch
+      - name: Compile a single file containing both bridges
+        working-directory: lean-pool
+        run: |
+          set -o pipefail
+          {
+            echo 'import LeanPool.Puiseux.AlgClosed'
+            echo 'import LeanPool.RiemannRochFunctionFields.CoordinateFree.RiemannRoch'
+            echo 'import Mathlib.Analysis.Complex.Basic'
+            grep -v '^import ' ../puiseux-bridge/MalmquistPuiseux.lean
+            grep -v '^import ' ../rr-bridge/MalmquistRR.lean
+          } > MalmquistLocalAlgebra.lean
+          lake env lean MalmquistLocalAlgebra.lean | tee local-algebra-axioms.txt
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          s = Path('local-algebra-axioms.txt').read_text()
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          found = re.findall(r'depends on axioms: \[([^\]]*)\]', s)
+          assert len(found) >= 14, found
+          for a in found:
+              assert set(x.strip() for x in a.split(',') if x.strip()) <= allowed, a
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: local-algebra-axioms
+          path: lean-pool/local-algebra-axioms.txt
