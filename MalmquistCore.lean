@@ -983,6 +983,64 @@ noncomputable def laurentEmbedding
 
 end SplitLocalData
 
+
+-- R76: instantiate the residue-extraction construction for a
+-- genuine DVR, once its residue field is integral over the
+-- algebraically closed coefficient field.
+noncomputable def splitLocalOfDVR
+    (F R : Type*) [Field F] [IsAlgClosed F] [CommRing R] [IsDomain R]
+    [IsDiscreteValuationRing R] [Algebra F R]
+    [Algebra.IsIntegral F (IsLocalRing.ResidueField R)]
+    (t : R) (ht : Irreducible t) : SplitLocalData F R := by
+  let e : F ≃ₐ[F] IsLocalRing.ResidueField R :=
+    AlgEquiv.ofBijective (Algebra.ofId F (IsLocalRing.ResidueField R))
+      IsAlgClosed.algebraMap_bijective_of_isIntegral
+  let rho : R →+* F := e.symm.toRingHom.comp (IsLocalRing.residue R)
+  have hres : ∀ a : R, rho a = 0 ↔ a ∈ IsLocalRing.maximalIdeal R := by
+    intro a
+    change e.symm (IsLocalRing.residue R a) = 0 ↔ _
+    rw [← e.symm.map_zero, e.symm.injective.eq_iff, IsLocalRing.residue_eq_zero_iff]
+  refine {
+    constant := algebraMap F R
+    residue := rho
+    retract := ?_
+    t := t
+    t_ne_zero := ht.ne_zero
+    residue_t := ?_
+    divide_residue_zero := ?_ }
+  · intro c
+    change e.symm (IsLocalRing.residue R (algebraMap F R c)) = c
+    change e.symm (algebraMap F (IsLocalRing.ResidueField R) c) = c
+    rw [← e.commutes c, e.symm_apply_apply]
+  · apply (hres t).2
+    rw [ht.maximalIdeal_eq]
+    exact Ideal.subset_span (by simp)
+  · intro a ha
+    have hm := (hres a).1 ha
+    rw [ht.maximalIdeal_eq] at hm
+    exact Ideal.mem_span_singleton.mp hm
+
+theorem dvr_separated_by_uniformizer
+    {R : Type*} [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
+    (t : R) (ht : Irreducible t) (a : R)
+    (h : ∀ n : ℕ, ∃ b : R, a = t^n * b) : a = 0 := by
+  by_contra ha
+  obtain ⟨m, u, hm⟩ := IsDiscreteValuationRing.eq_unit_mul_pow_irreducible ha ht
+  obtain ⟨b, hb⟩ := h (m+1)
+  have hv := (IsDiscreteValuationRing.addVal_le_iff_dvd (R := R)).2
+    (show t^(m+1) ∣ a from ⟨b, hb⟩)
+  rw [ht.addVal_pow, IsDiscreteValuationRing.addVal_def a u ht m hm] at hv
+  simpa using hv
+
+noncomputable def dvrLaurentEmbedding
+    (F R K : Type*) [Field F] [IsAlgClosed F] [CommRing R] [IsDomain R]
+    [IsDiscreteValuationRing R] [Algebra F R]
+    [Algebra.IsIntegral F (IsLocalRing.ResidueField R)]
+    [Field K] [Algebra R K] [IsFractionRing R K]
+    (t : R) (ht : Irreducible t) : K →+* LaurentSeries F :=
+  (splitLocalOfDVR F R t ht).laurentEmbedding
+    (fun a h => dvr_separated_by_uniformizer t ht a h)
+
 end MalmquistCore
 
 #print axioms MalmquistCore.monic_pole_bound
@@ -1047,3 +1105,7 @@ end MalmquistCore
 #print axioms MalmquistCore.SplitLocalData.expansionHom
 #print axioms MalmquistCore.SplitLocalData.expansion_injective
 #print axioms MalmquistCore.SplitLocalData.laurentEmbedding
+
+#print axioms MalmquistCore.splitLocalOfDVR
+#print axioms MalmquistCore.dvr_separated_by_uniformizer
+#print axioms MalmquistCore.dvrLaurentEmbedding
