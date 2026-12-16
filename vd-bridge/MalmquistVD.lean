@@ -380,9 +380,9 @@ theorem meromorphicDerivative_mul (a b : MerField) :
   -- Express the factors by the chosen representatives before applying Leibniz.
   change ((deriv (MeromorphicOn.FunctionRing.out (a*b)) : ℂ → ℂ) :
     Filter.Germ (codiscrete ℂ) ℂ) =
-    (a : Filter.Germ (codiscrete ℂ) ℂ) *
+    a.val *
       ((deriv (MeromorphicOn.FunctionRing.out b) : ℂ → ℂ) : Filter.Germ (codiscrete ℂ) ℂ) +
-    (b : Filter.Germ (codiscrete ℂ) ℂ) *
+    b.val *
       ((deriv (MeromorphicOn.FunctionRing.out a) : ℂ → ℂ) : Filter.Germ (codiscrete ℂ) ℂ)
   rw [← MeromorphicOn.FunctionRing.coe_out a, ← MeromorphicOn.FunctionRing.coe_out b]
   apply Filter.Germ.coe_eq.2
