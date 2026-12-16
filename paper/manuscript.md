@@ -1,6 +1,6 @@
 # A candidate proof of Eremenko's generalization of Malmquist's theorem
 
-R18 integrated review draft — 16 December 2026. **Research draft, not independently reviewed or fully formalized.**
+R23 integrated review draft — 16 December 2026. **Research draft, not independently reviewed or fully formalized.**
 
 ## Statement and conventions
 
@@ -20,14 +20,14 @@ Choose a positive-degree divisor E on X over B. Every rational function on X_Ome
 
 Suppose A is a counterexample. Choose x in A minus B. If x is algebraic over C(z), T(r,x)=O(log r) and x outside B implies log r is not O(phi), so B=C (every nonconstant algebroid function has at least logarithmic growth). A(z)/A is finite, and C(z) with Dz=1 is Fuchsian, contradicting finite descent. Thus x is transcendental over C(z); standard algebroid characteristic estimates (or the height comparison with the coefficients of its minimal polynomial over k) give T(r,x)/log r -> infinity.
 
-Choose s_j with T(s_j,x)/phi(s_j) -> infinity. If T(s+1/T(s),x)>2T(s,x), repeat the step s <- s+1/T(s,x). An infinite iteration contradicts local boundedness of T because its values double and total displacement is at most 2/T(s_j,x). Thus there exist r_j within this displacement for which H_j=T(r_j,x), T(r_j+1/H_j,x)<=2H_j, phi(r_j)=o(H_j), and log r_j=o(H_j). The growth condition on phi was used to bound phi throughout this displacement. The same condition gives phi(r_j+c/H_j)=o(H_j) for fixed 0<=c<1.
+Choose s_j with T(s_j,x)/phi(s_j) -> infinity. For sufficiently large s=s_j write T(t)=T(t,x)>0 and b=s+2/T(s). Let r maximize T(t)(b-t) on [s,b]. Its value is at least 2, the value at s. For delta=1/T(r) we have 2 delta<=b-r, so r+delta lies in [s,b] and b-r-delta>0. Maximality gives T(r+delta)(b-r-delta)<=T(r)(b-r)<=2T(r)(b-r-delta); dividing yields T(r+1/T(r))<=2T(r). Thus there exist r_j in these intervals for which H_j=T(r_j,x), T(r_j+1/H_j,x)<=2H_j, phi(r_j)=o(H_j), and log r_j=o(H_j). The growth condition on phi was used to bound phi throughout this displacement. The same condition gives phi(r_j+c/H_j)=o(H_j) for fixed 0<=c<1.
 
 Write R_j(c)=r_j+c/H_j. Define S={f in K: T(R_j(c),f)=o(H_j) for every fixed 0<=c<1}. Standard characteristic inequalities and the monic root bound make S an algebraically closed field containing B. Indeed all roots of a monic polynomial with small coefficients have small characteristic; this follows by bounding log+ of each root and the normalized negative valuations by sums of the corresponding coefficient bounds. S contains z but not x. Valiron (1931), eqs. (20),(21), gives for fixed f of v branches, for 1<r<R,
 
 m(r,Df/f) <= O_f(1+log^+ T(R,f)+log^+(R/(R-r))),
 T(r,Df) <= 2v T(r,f)+m(r,Df/f)+O_f(1).
 
-Apply between R_j(c) and R_j(c') with c<c'<1. The error is o(H_j), proving differential closedness under D (not DCF0 closedness). Every element of K algebraic over S(x) has T(R_j(c),f)=O(H_j) by the same root bound. Since x is transcendental over S, SA is the genuine base change of A and is still a counterexample by base descent.
+Apply between R_j(c) and R_j(c') with c<c'<1. The error is o(H_j), proving differential closedness under D (not DCF0 closedness). Alternatively S is the relative algebraic closure of S intersect k by the monic coefficient estimates in both directions. The ordinary meromorphic derivative bound makes S intersect k differential, and differentiating the minimal polynomial of f over S intersect k gives Df in S by separability. This alternative needs no algebroid derivative-characteristic bound for this closure step. Every element of K algebraic over S(x) has T(R_j(c),f)=O(H_j) by the same root bound. Since x is transcendental over S, SA is the genuine base change of A and is still a counterexample by base descent.
 
 ## 3. Minimal branch degree and independence
 
@@ -80,6 +80,8 @@ Consequently T(R_j(c),u)=o(H_j) for every c<1. Hence u belongs to S, contradicti
 The proposed argument gives a classical proof chain with no deliberately assumed instance of the conjecture. It uses established deep theorems rather than proving them from first principles. Its most important review targets are the DCF0 base-descent argument, the exact use of geometric triviality, the finite coefficient-model / Puiseux specialization argument, and normalization of the algebroid growth estimates. These have not received independent specialist review. The Lean source covers only arithmetic and linear-algebra fragments. Its compilation status is recorded separately in CI; it does not formalize the classical proof chain. The finite Python checks cannot certify the proof. Originality, including comparison with the complete 1941 Malmquist paper, remains unverified. No external submission to a journal, preprint server, or researcher has been made. The repository itself is public, with the work explicitly labeled as an unreviewed candidate.
 
 ## Technical supplements and reproducibility
+
+See `R23-proof-audit.md` for a detailed account of why the infinitely many formal coordinate coefficients specialize over a single finite coefficient cover, and for exact R19 CI evidence and the remaining formalization dependencies.
 
 The companion R16 audit (paper/R16-audit.md) supplies the full characteristic convention, finite coefficient spreading-out and local specialization argument, and additional detail on the model-theoretic and descent steps. R15-addendum.md gives the alternative smaller polynomial cancellation space. The latter is optional for the proof, and its dimension estimate is supplemented by exact constructive examples in tests/check_r17.py.
 
