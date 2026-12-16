@@ -46,4 +46,58 @@ theorem cubic_certificate {F : Type*} [Field F] [CharZero F]
     2*a*(x^2+q*x)^2 + (2*c-a*q^2/2)*(x^2+q*x)+d*q := by
   ring
 
+
+-- Rank-nullity applied to an actual finite-dimensional cancellation map.
+-- This proves the dimension step, not the analytic construction of the map.
+theorem cancellation_kernel_dimension
+    {K V W : Type*} [Field K]
+    [AddCommGroup V] [Module K V] [FiniteDimensional K V]
+    [AddCommGroup W] [Module K W] [FiniteDimensional K W]
+    (L : V →ₗ[K] W)
+    (h : Module.finrank K W + 1 < Module.finrank K V) :
+    1 < Module.finrank K (LinearMap.ker L) := by
+  have hr := L.finrank_range_add_finrank_ker
+  have hb : Module.finrank K (LinearMap.range L) ≤ Module.finrank K W :=
+    (LinearMap.range L).finrank_le
+  omega
+
+-- A kernel of dimension > 1 is not contained in any given
+-- at-most-one-dimensional subspace (e.g. constant functions).
+theorem cancellation_not_all_constants
+    {K V W : Type*} [Field K]
+    [AddCommGroup V] [Module K V] [FiniteDimensional K V]
+    [AddCommGroup W] [Module K W] [FiniteDimensional K W]
+    (L : V →ₗ[K] W) (S : Submodule K V)
+    (h : Module.finrank K W + 1 < Module.finrank K V)
+    (hS : Module.finrank K S ≤ 1) :
+    ¬ LinearMap.ker L ≤ S := by
+  intro hle
+  have hk := cancellation_kernel_dimension L h
+  have hdim := Submodule.finrank_mono hle
+  omega
+
+-- Arithmetic certificate for the reduced R15 cancellation bound.
+theorem reduced_dimension_gap (d w f m U C : ℝ)
+    (hf : 0 < f) (hw : 1 ≤ w)
+    (hd : f * (m + 2) ≤ d)
+    (hU : d * w / f ≤ U) (hC : C ≤ m * w) :
+    C + 1 < U := by
+  have hw0 : 0 ≤ w := by linarith
+  have h1 := mul_le_mul_of_nonneg_right hd hw0
+  have h2 : (m + 2) * w ≤ d * w / f := by
+    apply (le_div_iff₀ hf).2
+    calc
+      (m + 2) * w * f = f * (m + 2) * w := by ring
+      _ ≤ d * w := h1
+  have h3 : m * w + 2 * w ≤ U := by nlinarith [h2, hU]
+  linarith
+
 end MalmquistCore
+
+#print axioms MalmquistCore.monic_pole_bound
+#print axioms MalmquistCore.dimension_gap
+#print axioms MalmquistCore.kernel_gap
+#print axioms MalmquistCore.cubic_certificate
+#print axioms MalmquistCore.cancellation_kernel_dimension
+#print axioms MalmquistCore.cancellation_not_all_constants
+#print axioms MalmquistCore.reduced_dimension_gap
