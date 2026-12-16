@@ -10,10 +10,10 @@
 \newcommand{\ord}{\operatorname{ord}}
 \newcommand{\OO}{\mathcal O}
 \title{A proposed proof of Eremenko's generalization of Malmquist's theorem}
-\date{16 December 2026 --- R31 review draft}
+\date{16 December 2026 --- R35 review draft}
 \begin{document}
 \begin{abstract}
-We present a candidate argument for the conjecture of Eremenko dated October 5, 2026, concerning one-variable differential function fields over a growth-restricted field of algebroid functions. The argument combines descent of regular differential structures, the order-one dichotomy in differentially closed fields, symmetric cancellation on a product of curves, and a two-radius logarithmic derivative estimate. We give elementary replacements for the normalization theorem for derivations, Riemann--Roch, and the differential-model-theoretic base descent, as well as a direct proof of the required weaker algebroid estimate. This is a research draft for verification: independent review and full formal verification have not been completed.
+We present a candidate argument for the conjecture of Eremenko dated October 5, 2026, concerning one-variable differential function fields over a growth-restricted field of algebroid functions. The argument combines descent of regular differential structures, the order-one dichotomy in differentially closed fields, simultaneous ordered-cycle cancellation on a product of curves, and a two-radius logarithmic derivative estimate. We give elementary replacements for the normalization theorem for derivations, Riemann--Roch, and the differential-model-theoretic base descent, as well as a direct proof of the required weaker algebroid estimate. This is a research draft for verification: independent review and full formal verification have not been completed.
 \end{abstract}
 \maketitle
 
@@ -159,17 +159,19 @@ If a tuple specializes to $P$, then $t(q)$ has positive valuation. The completed
 \]
 Since $W$ is an invertible formal coordinate, there are exactly $e$ possible distinct germs through $P$, with $W=\zeta^i q^{1/e}$ for $i=0,\ldots,e-1$ and $\zeta$ a primitive $e$-th root of unity. The local monodromy acts transitively on them, so either no conjugate tuple hits $P$, or exactly one full cycle of $e$ distinct tuples does. No convergence of $W$ is assumed.
 
-\section{Symmetric cancellation}
-We first construct a nonconstant function with its only pole at $P$, without Riemann--Roch. Choose a local uniformizer $t$ and put $z_*=1/t\in S(X)$. Write $d_*=[S(X):S(z_*)]$. The integral closure of $S[z_*]$ in $S(X)$ is a finite free module of rank $d_*$. For completeness, choose a field basis consisting of integral elements by clearing denominators in their minimal equations. The trace pairing is nondegenerate by separability. The integral closure lies in the module spanned by the trace-dual basis over $S[z_*]$, because the trace of an integral element times an integral basis element is integral and belongs to the integrally closed base ring. Hence it is finite, torsion-free, and free over the PID $S[z_*]$. For a module basis $u_1,\ldots,u_{d_*}$ consider the span of $z_*^ju_i$ for $0\le j\le l$, of dimension $d_*(l+1)$. Its poles are confined to points $Q$ above infinity, with orders at most $le_Q+C_Q$, where $e_Q$ is the pole order of $z_*$ and $C_Q$ bounds the pole orders of the basis functions. Imposing regularity at all such points except $P$ gives at most $\sum_{Q\ne P}(le_Q+C_Q)$ linear conditions. The degree equality $\sum_Q e_Q=d_*$ (residue fields equal $S$) leaves dimension at least $le_P+d_*-\sum_{Q\ne P}C_Q$, tending to infinity. Thus we can choose a nonconstant $f$ with no poles except at $P$; a nonconstant function has some pole on a projective curve. Denote its pole order by $m>0$. For a positive integer $k_0$, set $V=\langle 1,f,\ldots,f^{k_0}\rangle_S$, of dimension $d=k_0+1$. The tensor product of $n$ copies embeds into $S(X^n)$ because the map to $(\mathbb P^1)^n$ defined by $f$ on each factor is dominant. Its symmetric subspace $U$ has dimension $\binom{d+n-1}{n}$.
+\section{Simultaneous ordered-cycle cancellation}
+Choose a nonconstant $f\in S(X)$ whose only pole is $P$, of order $m>0$, by the single-pole lemma. For an integer $k_0\ge1$, write $d=k_0+1$ and consider the polynomial space in $n$ variables of degree at most $k_0$ in each variable. It has dimension $d^n$ and embeds into $S(X^n)$ by substituting $f$ in the respective factors, since the product of the dominant maps $X\to\mathbb P^1$ is dominant.
 
-If $n\ge e$, substitute $W_i=\zeta^{i-1}s$ in the first $e$ slots. The resulting Laurent expansion has lowest possible exponent $-emk_0$, and symmetry under cyclic permutation implies invariance under $s\mapsto\zeta s$. Only exponents divisible by $e$ occur. Each of the at most $mk_0$ negative coefficients is in the tensor product of the remaining $n-e$ copies of $V$. Vanishing of all these coefficients imposes at most $mk_0d^{n-e}$ linear conditions. For $d\ge n!(m+2)$ the kernel dimension is at least
+Suppose $n\ge e$. For every ordered injection $\iota:\{0,\ldots,e-1\}\hookrightarrow\{1,\ldots,n\}$, substitute $W_{\iota(j)}=\zeta^j s$ in the indicated slots, leaving the other $n-e$ slots independent. The resulting Laurent expansion has lowest possible exponent $-emk_0$. Each negative coefficient is a polynomial of individual degree at most $k_0$ in the remaining $f$-values. Vanishing of all negative coefficients for this injection therefore imposes at most $emk_0 d^{n-e}$ scalar homogeneous linear conditions. There are $J=n(n-1)\cdots(n-e+1)$ ordered injections. Choose $d\ge Jem+2$; the dimension of their simultaneous kernel is at least
 \[
- \binom{d+n-1}{n}-mk_0d^{n-e}
- \ge \frac{d^n}{n!}-md^{n-1}\ge 2d^{n-1}>1.
+ d^n-Jemk_0d^{n-e}\ge d^n-Jem d^{n-1}
+ \ge 2d^{n-1}>1.
 \]
-Hence a nonconstant symmetric $F\in U$ satisfying cancellation exists. If $n<e$, choose any nonconstant symmetric $F\in U$ without conditions. Set $u=F(p_1,\ldots,p_n)$. Joint independence implies $u\notin S$.
+We can thus choose a nonconstant polynomial $F$ satisfying every cancellation condition. If $n<e$, no conditions are required and any nonconstant polynomial in the given space suffices. Set $u=F(f(p_1),\ldots,f(p_n))$. Joint independence implies $u\notin S$.
 
-Add the finitely many coefficients of $F$ and the finitely many negative Laurent jets used in its cancellation to the small list of the preceding section. At a good germ, either no tuple specializes to $P$, in which case every factor is regular, or exactly one full polar cycle does. Permute slots, use the specialized cancellation identities for that cycle, and substitute the remaining coordinates, which are regular away from $P$ even if they are ramified. Thus $u$ has no pole above any nonexceptional value.
+Add the finitely many coefficients of $F$ and the finite Laurent jets used in its cancellation to the small list of the preceding section. At a good germ, either no tuple specializes to $P$, or exactly one full polar cycle does. In the first case every factor is regular; in the second, one ordered injection realizes that cycle. Its cancellation identities eliminate all negative powers before the other, regular slots are substituted. Those slots may be ramified but their substituted expansions have nonnegative valuations. Thus $u$ has no pole above any nonexceptional value.
+
+Unlike the earlier symmetric-space construction, this version does not require $u$ to lie in $L=kS$. It suffices that $u\in K$, which holds for all the tuples and coefficients involved. The following growth estimates use normalized characteristics on a common finite cover and do not require Galois invariance of $u$. This removes the symmetric-power realization and cyclic-invariance steps from the proof.
 
 \section{Growth contradiction}
 The function $v=Df/f$ has a pole of order $e$ at $P$, with leading coefficient $-mb(0)$. Since $f$ has no other pole, $f$ is regular on the inverse image of the affine line under the finite map $v:X\to\mathbb P^1$. Thus it is integral over $S[v]$, giving a monic equation
@@ -205,6 +207,9 @@ Under the hypotheses of the target theorem, if $[kBA:kB]\le2$, the argument abov
 Extension of the coefficient field from $kB$ to $kS$ cannot increase the finite degree of the compositum. The minimal counterexample therefore has $n\le2$. Pairwise independence from the fixed-field argument already implies joint independence for at most two tuples. All subsequent local and analytic arguments remain unchanged.
 \end{proof}
 
+\section*{Relation to previous work}
+Kecker's thesis \cite[Theorem 5.4]{K14} treats rational first-order equations with admissible algebroid solutions by methods involving branch combinations and Nevanlinna estimates. It leaves extension of the general 1941 theorem to admissible solutions for future work (p.~60). The proposed general argument here uses minimal conjugate degree, the order-one dichotomy and simultaneous cancellation on arbitrary curves. This is not a priority claim for the use of symmetric functions or growth arguments, and the complete 1941 text has not been reviewed.
+
 \section*{Verification and disclosure}
 The repository contains expanded technical notes, exact finite cancellation examples and partial Lean code for arithmetic, linear algebra, real analysis, valuations and differential field algebra. The R22 core passed CI and its axiom audit; subsequent extensions and the separate ProjectVD bridge are checked by their own runs. The bridge concerns the ordinary meromorphic growth field, not the multivalued logarithmic derivative estimate. The present draft gives direct replacements for several classical dependencies but still uses Hrushovski's order-one dichotomy in the unrestricted case. The full analytic and model-theoretic proof has not been formalized. The argument was developed with AI assistance; final author attribution, independent expert review, and priority checks remain outstanding. This draft must not be represented as an independently verified solution. In particular a successful Lean run of the limited core cannot certify this theorem. No journal or preprint-server submission has been made.
 
@@ -212,6 +217,7 @@ The repository contains expanded technical notes, exact finite cancellation exam
 \bibitem{E26} A. Eremenko, \emph{A generalization of Malmquist's Theorem of 1941}, October 5, 2026, \url{https://www.math.purdue.edu/~eremenko/dvi/malm1.pdf}.
 \bibitem{E21} A. Eremenko, \emph{Malmquist's theorem on algebroid solutions of first order differential equations}, November 20, 2021, \url{https://www.math.purdue.edu/~eremenko/dvi/malm.pdf}.
 \bibitem{E82} A. Eremenko, Meromorphic solutions of algebraic differential equations, Russian Math. Surveys 37 (1982), no. 4, 61--95.
+\bibitem{K14} T. Kecker, \emph{On the singularity structure of differential equations in the complex plane}, PhD thesis, University College London, 2014, \S5.1, pp. 53--60, \url{https://discovery.ucl.ac.uk/id/eprint/1458551/2/PhDthesisTK_final.pdf}.
 \bibitem{M41} J. Malmquist, Sur les fonctions \`a un nombre fini de branches satisfaisant \`a une \'equation diff\'erentielle du premier ordre, Acta Math. 74 (1941), 175--196. doi:10.1007/BF02392253. (Full text not obtained for the present review.)
 \bibitem{V31} G. Valiron, Sur la d\'eriv\'ee des fonctions alg\'ebro\"ides, Bull. Soc. Math. France 59 (1931), 17--39, especially (20)--(21).
 \bibitem{S66} A. Seidenberg, Derivations and integral closure, Pacific J. Math. 16 (1966), 167--173.
