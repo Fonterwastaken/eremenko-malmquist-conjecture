@@ -343,7 +343,7 @@ theorem polar_laurent_order {F : Type*} [Field F] [CharZero F]
   let p : LaurentSeries F := a * LaurentSeries.derivative F f
   have hp0 : p ≠ 0 := mul_ne_zero ha hd0
   have hpo : p.order = f.order - e := by
-    dsimp [p]
+    change (a * LaurentSeries.derivative F f).order = f.order - e
     rw [HahnSeries.order_mul_of_nonzero
       (mul_ne_zero (HahnSeries.leadingCoeff_ne_iff.mpr ha)
         (HahnSeries.leadingCoeff_ne_iff.mpr hd0)), haord, hdo]
