@@ -69,9 +69,12 @@ def rrLaurentJetMap (D : FunctionField.Divisor k K) (rows : ℕ)
     rw [map_add, HahnSeries.coeff_add]
   map_smul' c f := by
     funext i
-    change ((expansion i).toLinearMap (c • (f : K))).coeff (exponent i) =
-      c • ((expansion i).toLinearMap (f : K)).coeff (exponent i)
-    rw [(expansion i).toLinearMap.map_smul, HahnSeries.coeff_smul]
+    change (expansion i (c • (f : K))).coeff (exponent i) =
+      c • (expansion i (f : K)).coeff (exponent i)
+    rw [Algebra.smul_def, map_mul, AlgHom.commutes, LaurentSeries.algebraMap_apply]
+    change (HahnSeries.single 0 c * expansion i (f : K)).coeff (exponent i) =
+      c * (expansion i (f : K)).coeff (exponent i)
+    rw [HahnSeries.coeff_single_mul, sub_zero]
 
 theorem rrLaurentJetMap_kernel (D : FunctionField.Divisor k K) (rows : ℕ)
     (expansion : Fin rows → K →ₐ[k] LaurentSeries k)
@@ -106,7 +109,7 @@ theorem exists_nonzero_rrLaurentJet (D : FunctionField.Divisor k K) (rows : ℕ)
         simpa [hval]
       · exact bot_le
     change 1 < Module.finrank k (LinearMap.ker L) at hdim
-    rw [hker, Submodule.finrank_bot] at hdim
+    rw [hker, finrank_bot] at hdim
     omega
   obtain ⟨f, hf⟩ := hx
   refine ⟨f.val, ?_, ?_⟩
