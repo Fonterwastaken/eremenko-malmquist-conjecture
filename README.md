@@ -1,6 +1,6 @@
 # Eremenko–Malmquist conjecture
 
-**R63 formalization checkpoint (R62 classical manuscript) — 16 December 2026.**
+**R69 formalization checkpoint (R65 classical manuscript) — 16 December 2026.**
 
 This repository investigates the conjecture in Alexandre Eremenko's [October 2026 note](https://www.math.purdue.edu/~eremenko/dvi/malm1.pdf). It now contains a candidate classical proof using Fuchsian descent, minimal conjugate degree, finite-jet separation of pairwise independent conjugates, cyclic trace cancellation and algebroid growth estimates. R39 eliminates the previous dependence on differential model theory. R40 gives an alternative algebraic separation argument via a finite-rank bound for additive relations.
 
@@ -8,7 +8,7 @@ This repository investigates the conjecture in Alexandre Eremenko's [October 202
 
 ## Current files
 
-- [Consolidated classical manuscript (R62)](paper/preprint.tex)
+- [Consolidated classical manuscript (R65)](paper/preprint.tex)
 - [R39 finite-jet trace separation](paper/R39-jet-trace-separation.md)
 - [R40 algebraic finite-rank alternative](paper/R40-algebraic-trace-rank.md)
 - [R44 triangular primitive recursion](paper/R44-primitive-recursion.md)
@@ -81,3 +81,14 @@ The exact EremenkoTarget is still a definition with no proof. Independent review
 - [R63 verification and remaining obligations](paper/R63-verification.md).
 
 Full EremenkoTarget remains unproved in Lean. No breakthrough announcement, independent review, priority determination or external submission has been completed.
+
+## Current R69 checkpoint (supersedes earlier status notes)
+
+- [R64 ProjectVD run 49786259554](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49786259554): success, concrete meromorphic and algebroid derivations and extension agreement audited.
+- [R65 manuscript](paper/preprint.tex), [coefficient-height simplification](paper/R65-coefficient-height.md), [PDF run 49786438953](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49786438953): success.
+- [R69 RR run 49787170460](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49787170460): in progress at last check; actual Laurent coefficient map and degree-one proof submitted.
+- [R68 derivation uniqueness run 49786985309](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49786985309): in progress at last check.
+- [Common integration run 49787170353](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49787170353): in progress after explicit local API migrations of the pinned dependency.
+- [R69 verified checkpoint and exact outstanding theorem dependencies](paper/R69-verification.md).
+
+Full EremenkoTarget remains unproved in Lean. No independent review, priority determination or external submission has been completed. Do not announce a certified solution.
