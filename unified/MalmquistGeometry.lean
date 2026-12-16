@@ -228,6 +228,44 @@ theorem polar_order_from_unit_bound
   rw [v.map_add_eq_of_lt_right (by rw [hlarge]; exact hsmall), hlarge]
 
 
+
+-- R101: a finite local presentation supplies an actual uniform
+-- derivative bound. The remaining geometric input is the presentation
+-- by finitely many generators and denominators of valuation one.
+theorem derivative_bound_of_finite_local_model
+    {E G : Type*} [Field E] [LinearOrderedCommGroupWithZero G]
+    (v : Valuation E G) (D : Derivation ℤ E E)
+    (B : Subfield E) (s : Finset E)
+    (hB : ∀ b ∈ B, v b ≤ 1 ∧ v (D b) ≤ 1)
+    (hs : ∀ b ∈ s, v b ≤ 1)
+    (hrep : ∀ x ∈ v.valuationSubring,
+      ∃ a b : E,
+        a ∈ Subring.closure ((B : Set E) ∪ (s : Set E)) ∧
+        b ∈ Subring.closure ((B : Set E) ∪ (s : Set E)) ∧
+        v b = 1 ∧ x = a / b) :
+    ∃ C : G, 1 ≤ C ∧ ∀ x ∈ v.valuationSubring, v (D x) ≤ C := by
+  classical
+  let C := (insert 1 (s.image fun b => v (D b))).sup' (by simp) id
+  have hC : 1 ≤ C := Finset.le_sup' id (by simp)
+  have hreg : ∀ x ∈ ((B : Set E) ∪ (s : Set E)), v x ≤ 1 := by
+    intro x hx
+    rcases hx with hx | hx
+    · exact (hB x hx).1
+    · exact hs x hx
+  have hder : ∀ x ∈ ((B : Set E) ∪ (s : Set E)), v (D x) ≤ C := by
+    intro x hx
+    rcases hx with hx | hx
+    · exact (hB x hx).2.trans hC
+    · apply Finset.le_sup' id
+      exact Finset.mem_insert_of_mem (Finset.mem_image.mpr ⟨x, hx, rfl⟩)
+  have h := derivative_bound_subring_closure v D _ C hC hreg hder
+  refine ⟨C, hC, ?_⟩
+  intro x hx
+  obtain ⟨a, b, ha, hb, hvb, rfl⟩ := hrep x hx
+  exact derivative_bound_div_unit v D C a b (h a ha).1 hvb
+    (h a ha).2 (h b hb).2
+
+
 end
 end MalmquistGeometry
 
@@ -241,3 +279,5 @@ end MalmquistGeometry
 
 #print axioms MalmquistGeometry.derivative_bound_sharpen
 #print axioms MalmquistGeometry.polar_order_from_unit_bound
+
+#print axioms MalmquistGeometry.derivative_bound_of_finite_local_model
