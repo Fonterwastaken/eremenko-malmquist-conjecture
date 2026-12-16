@@ -348,6 +348,48 @@ theorem meromorphicLocalValuation_logDeriv (a : ℂ) (f : ℂ → ℂ)
   rw [meromorphicLocalValuation_representative] at h₁ h₂ ⊢
   exact meromorphicOrderAt_logDeriv_eq_neg_one h₁ h₂
 
+
+-- R58: actual derivation on the quotient field of meromorphic functions.
+-- Codiscrete equality, rather than pointwise equality at poles, is essential.
+noncomputable def meromorphicDerivative (a : MerField) : MerField :=
+  (MeromorphicOn.FunctionRing.meromorphic_out a).deriv.toFunctionRing
+
+theorem meromorphicDerivative_rep (f : ℂ → ℂ) (hf : Meromorphic f) :
+    meromorphicDerivative hf.toFunctionRing = hf.deriv.toFunctionRing := by
+  apply Subtype.ext
+  exact Filter.Germ.coe_eq.2 hf.eventuallyEq_out_toFunctionRing.codiscrete_deriv.symm
+
+theorem meromorphicDerivative_add (a b : MerField) :
+    meromorphicDerivative (a + b) = meromorphicDerivative a + meromorphicDerivative b := by
+  apply Subtype.ext
+  apply Filter.Germ.coe_eq.2
+  have ha := MeromorphicOn.FunctionRing.meromorphic_out a
+  have hb := MeromorphicOn.FunctionRing.meromorphic_out b
+  refine (MeromorphicOn.FunctionRing.out_add a b).codiscrete_deriv.trans ?_
+  filter_upwards [MeromorphicOn.eventually_codiscreteWithin_analyticAt _ ha.meromorphicOn,
+    MeromorphicOn.eventually_codiscreteWithin_analyticAt _ hb.meromorphicOn] with z hz hw
+  exact deriv_add hz.differentiableAt hw.differentiableAt
+
+theorem meromorphicDerivative_mul (a b : MerField) :
+    meromorphicDerivative (a * b) = a * meromorphicDerivative b + b * meromorphicDerivative a := by
+  apply Subtype.ext
+  have ha := MeromorphicOn.FunctionRing.meromorphic_out a
+  have hb := MeromorphicOn.FunctionRing.meromorphic_out b
+  -- Express the factors by the chosen representatives before applying Leibniz.
+  change ((deriv (MeromorphicOn.FunctionRing.out (a*b)) : ℂ → ℂ) :
+    Filter.Germ (codiscrete ℂ) ℂ) =
+    (a : Filter.Germ (codiscrete ℂ) ℂ) *
+      ((deriv (MeromorphicOn.FunctionRing.out b) : ℂ → ℂ) : Filter.Germ (codiscrete ℂ) ℂ) +
+    (b : Filter.Germ (codiscrete ℂ) ℂ) *
+      ((deriv (MeromorphicOn.FunctionRing.out a) : ℂ → ℂ) : Filter.Germ (codiscrete ℂ) ℂ)
+  rw [← MeromorphicOn.FunctionRing.coe_out a, ← MeromorphicOn.FunctionRing.coe_out b]
+  apply Filter.Germ.coe_eq.2
+  refine (MeromorphicOn.FunctionRing.out_mul a b).codiscrete_deriv.trans ?_
+  filter_upwards [MeromorphicOn.eventually_codiscreteWithin_analyticAt _ ha.meromorphicOn,
+    MeromorphicOn.eventually_codiscreteWithin_analyticAt _ hb.meromorphicOn] with z hz hw
+  rw [deriv_mul hz.differentiableAt hw.differentiableAt]
+  ring
+
 end
 
 end MalmquistVD
@@ -379,3 +421,7 @@ end MalmquistVD
 #print axioms MalmquistVD.meromorphicLocalValuation_finite
 #print axioms MalmquistVD.meromorphicLocalValuation_representative
 #print axioms MalmquistVD.meromorphicLocalValuation_logDeriv
+
+#print axioms MalmquistVD.meromorphicDerivative_rep
+#print axioms MalmquistVD.meromorphicDerivative_add
+#print axioms MalmquistVD.meromorphicDerivative_mul
