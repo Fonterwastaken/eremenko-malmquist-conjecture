@@ -561,6 +561,48 @@ theorem trace_jet_kernel {F V : Type*} [Field F]
   have hdiv : k/e ≤ k/2 := Nat.div_le_div_left he (by omega)
   omega
 
+
+-- R41: act on genuine Laurent series by multiplying the coefficient
+-- of exponent nu by zeta^nu. The support remains bounded below.
+noncomputable def laurentRotate {F : Type*} [Field F]
+    (zeta : F) (f : LaurentSeries F) : LaurentSeries F :=
+  HahnSeries.ofSuppBddBelow (fun nu : ℤ => f.coeff nu * zeta ^ nu)
+    (by
+      refine ⟨f.order, ?_⟩
+      intro nu hnu
+      apply HahnSeries.order_le_of_coeff_ne_zero
+      intro hz
+      exact hnu (by simp [hz]))
+
+@[simp] theorem laurentRotate_coeff {F : Type*} [Field F]
+    (zeta : F) (f : LaurentSeries F) (nu : ℤ) :
+    (laurentRotate zeta f).coeff nu = f.coeff nu * zeta ^ nu := rfl
+
+-- The full finite cyclic trace of a Laurent series has no negative
+-- coefficients whenever its negative multiples of e vanish.
+theorem laurent_cyclic_trace_regular {F : Type*} [Field F]
+    {zeta : F} {e : ℕ} (hroot : IsPrimitiveRoot zeta e)
+    (he : e ≠ 0) (f : LaurentSeries F)
+    (hvanish : ∀ nu : ℤ, nu < 0 → (e : ℤ) ∣ nu → f.coeff nu = 0) :
+    0 ≤ (∑ j ∈ Finset.range e, laurentRotate (zeta ^ j) f).order := by
+  let u : LaurentSeries F := ∑ j ∈ Finset.range e, laurentRotate (zeta ^ j) f
+  change 0 ≤ u.order
+  have hc : ∀ nu : ℤ, nu < 0 → u.coeff nu = 0 := by
+    intro nu hn
+    dsimp only [u]
+    rw [HahnSeries.coeff_sum]
+    simp only [laurentRotate_coeff]
+    have hpow (j : ℕ) : (zeta ^ j) ^ nu = (zeta ^ nu) ^ j := by
+      rw [← zpow_natCast, zpow_mul, ← zpow_natCast, zpow_mul, mul_comm]
+    simp only [hpow]
+    exact primitive_root_trace_coeff_zero hroot he nu (f.coeff nu) (hvanish nu hn)
+  by_contra! h
+  have hu : u ≠ 0 := by
+    intro hz
+    rw [hz, HahnSeries.order_zero] at h
+    exact (lt_irrefl 0) h
+  exact HahnSeries.coeff_order_ne_zero hu (hc _ h)
+
 end MalmquistCore
 
 #print axioms MalmquistCore.monic_pole_bound
@@ -604,3 +646,6 @@ end MalmquistCore
 #print axioms MalmquistCore.vandermonde_moments_zero
 #print axioms MalmquistCore.affine_power_relation_zero
 #print axioms MalmquistCore.trace_jet_kernel
+
+#print axioms MalmquistCore.laurentRotate_coeff
+#print axioms MalmquistCore.laurent_cyclic_trace_regular
