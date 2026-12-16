@@ -92,3 +92,13 @@ Full EremenkoTarget remains unproved in Lean. No breakthrough announcement, inde
 - [R69 verified checkpoint and exact outstanding theorem dependencies](paper/R69-verification.md).
 
 Full EremenkoTarget remains unproved in Lean. No independent review, priority determination or external submission has been completed. Do not announce a certified solution.
+
+## Current R74 checkpoint (supersedes earlier status notes)
+
+- [R68 actual derivation uniqueness — verified](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49786985309).
+- [R74 exact checkpoint](paper/R74-verification.md): inverse-power valuation estimates, stable-subring proof, repaired CI failures, and fundamental open obligations.
+- [Exact target release checker](unified/check_final_proof.py): fail-closed until an actual final proof is supplied. This is not a solution of EremenkoTarget.
+- [R72 core run](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49789641140): regression passed; core failed two inclusion elaborations, repaired in R74. The three inverse-jet results and the generated-subring stability theorem printed standard axioms only.
+- [R73 RR run](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49789918995) and [full integration run](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49790202736): in progress at last check.
+
+The full conjecture has not been proved in Lean. No first-priority or verified-breakthrough claim is justified.
