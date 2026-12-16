@@ -2,7 +2,7 @@ import Mathlib
 
 /- Arithmetic/algebraic fragments of the proposed proof.
    Not a formalization of the Eremenko conjecture.
-   This source has NOT been compiled in the current environment. -/
+   Verification is commit-specific; see public CI and AUDIT.md. -/
 namespace MalmquistCore
 
 -- A monic polynomial cannot have a root whose pole order is larger
@@ -240,6 +240,67 @@ theorem differential_fixedField_stable
   intro sigma hs
   rw [differential_automorphism_commutes sigma x, hx sigma hs]
 
+
+-- Discrete valuation descent in a D-stable ring: if the local polar
+-- expansion lowers every nonzero order not divisible by e by e,
+-- all orders in the stable ring must be divisible by e.
+-- The local Laurent expansion establishing hstep is separate.
+theorem stable_ring_orders_divisible
+    {F : Type*} [Field F] (R : Subring F) (D : F → F)
+    (ord : F → ℤ) (e : ℤ) (he : 0 < e)
+    (hstable : ∀ x ∈ R, D x ∈ R)
+    (hnonneg : ∀ x ∈ R, x ≠ 0 → 0 ≤ ord x)
+    (hstep : ∀ x ∈ R, x ≠ 0 → ¬ e ∣ ord x →
+      D x ≠ 0 ∧ ord (D x) = ord x - e) :
+    ∀ x ∈ R, x ≠ 0 → e ∣ ord x := by
+  have aux : ∀ n : ℕ, ∀ y ∈ R, y ≠ 0 →
+      ord y = (n : ℤ) → e ∣ ord y := by
+    intro n
+    induction n using Nat.strong_induction_on with
+    | h n ih =>
+      intro y hy hyn ho
+      by_contra hnd
+      obtain ⟨hdn, hdo⟩ := hstep y hy hyn hnd
+      have hDy := hstable y hy
+      have h0 := hnonneg (D y) hDy hdn
+      have heq : (Int.toNat (ord (D y)) : ℤ) = ord (D y) :=
+        Int.toNat_of_nonneg h0
+      have hlt : Int.toNat (ord (D y)) < n := by omega
+      have hdvd := ih _ hlt (D y) hDy hdn heq.symm
+      apply hnd
+      have ha : e ∣ ord (D y) + e := dvd_add hdvd (dvd_refl e)
+      convert ha using 1 <;> omega
+  intro x hx hxn
+  exact aux (Int.toNat (ord x)) x hx hxn
+    (Int.toNat_of_nonneg (hnonneg x hx hxn)).symm
+
+-- A uniformizer in the fraction field supplies a difference of orders
+-- equal to one, contradicting polar lowering with e >= 2.
+theorem no_polar_stable_ring
+    {F : Type*} [Field F] (R : Subring F) (D : F → F)
+    (ord : F → ℤ) (e : ℤ) (he : 2 ≤ e)
+    (hstable : ∀ x ∈ R, D x ∈ R)
+    (hnonneg : ∀ x ∈ R, x ≠ 0 → 0 ≤ ord x)
+    (hstep : ∀ x ∈ R, x ≠ 0 → ¬ e ∣ ord x →
+      D x ≠ 0 ∧ ord (D x) = ord x - e)
+    (a b : F) (ha : a ∈ R) (hb : b ∈ R)
+    (ha0 : a ≠ 0) (hb0 : b ≠ 0)
+    (hdiff : ord a - ord b = 1) : False := by
+  have hpos : 0 < e := by omega
+  have hda := stable_ring_orders_divisible R D ord e hpos hstable hnonneg hstep a ha ha0
+  have hdb := stable_ring_orders_divisible R D ord e hpos hstable hnonneg hstep b hb hb0
+  have h : e ∣ (1 : ℤ) := by
+    rw [← hdiff]
+    exact dvd_sub hda hdb
+  obtain ⟨k, hk⟩ := h
+  by_cases hk0 : k ≤ 0
+  · have hm := mul_nonpos_of_nonneg_of_nonpos (by omega : 0 ≤ e) hk0
+    omega
+  · have hk1 : 1 ≤ k := by omega
+    have hm := mul_le_mul_of_nonneg_left hk1 (by omega : 0 ≤ e)
+    rw [mul_one] at hm
+    omega
+
 end MalmquistCore
 
 #print axioms MalmquistCore.monic_pole_bound
@@ -261,3 +322,6 @@ end MalmquistCore
 
 #print axioms MalmquistCore.differential_automorphism_commutes
 #print axioms MalmquistCore.differential_fixedField_stable
+
+#print axioms MalmquistCore.stable_ring_orders_divisible
+#print axioms MalmquistCore.no_polar_stable_ring
