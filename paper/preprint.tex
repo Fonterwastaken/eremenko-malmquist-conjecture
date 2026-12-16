@@ -10,7 +10,7 @@
 \newcommand{\ord}{\operatorname{ord}}
 \newcommand{\OO}{\mathcal O}
 \title{A proposed proof of Eremenko's generalization of Malmquist's theorem}
-\date{16 December 2026 --- R18 review draft}
+\date{16 December 2026 --- R22 review draft}
 \begin{document}
 \begin{abstract}
 We present a candidate argument for the conjecture of Eremenko dated October 5, 2026, concerning one-variable differential function fields over a growth-restricted field of algebroid functions. The argument combines descent of regular differential structures, the order-one dichotomy in differentially closed fields, symmetric cancellation on a product of curves, and Valiron's logarithmic derivative estimate. This is a research draft for verification: independent review and full formal verification have not been completed.
@@ -59,7 +59,12 @@ Fix a positive-degree divisor $E$ on $X$ over $B$. For some $m$, a nonconstant m
 \section{A sequential small field}
 Suppose $A$ is a counterexample and choose $x\in A\setminus B$. If $x$ is algebraic over $\C(z)$, then $\log r$ is not $O(\phi(r))$, and the lower growth bound above implies $B=\C$. Since $A(z)/A$ is finite and $\C(z)$, with $Dz=1$, is Fuchsian, finite descent gives a contradiction. Thus $T(r,x)/\log r\to\infty$.
 
-Choose $s_j\to\infty$ with $T(s_j,x)/\phi(s_j)\to\infty$. Starting at $s_j$, replace $s$ by $s+1/T(s,x)$ whenever $T(s+1/T(s,x),x)>2T(s,x)$. An infinite iteration would have total displacement at most $2/T(s_j,x)$ while $T$ doubles without bound, contrary to local boundedness. At the terminal radius $r_j$, put $H_j=T(r_j,x)$. The hypothesis on $\phi$ bounds it throughout the displacement and gives
+Choose $s_j\to\infty$ with $T(s_j,x)/\phi(s_j)\to\infty$. For each sufficiently large $s=s_j$, abbreviate $T(r)=T(r,x)>0$ on $r\ge s$, and set $b=s+2/T(s)$. By continuity there is a maximizer $r\in[s,b]$ of $T(t)(b-t)$. Its value is at least the value $2$ at $s$. Thus $\delta=1/T(r)>0$ satisfies $2\delta\le b-r$, and $r+\delta\in[s,b]$. By maximality,
+\[
+ T(r+\delta)(b-r-\delta)\le T(r)(b-r)
+ \le 2T(r)(b-r-\delta).
+\]
+Since $b-r-\delta>0$, we obtain $T(r+1/T(r))\le2T(r)$. Take this $r$ as $r_j$ and put $H_j=T(r_j,x)$. This compactness proof does not require an exceptional-set argument. The hypothesis on $\phi$ bounds it throughout the displacement and gives
 \[
  \phi(r_j)=o(H_j),\quad \log r_j=o(H_j),\quad
  T(r_j+1/H_j,x)\le 2H_j.
@@ -73,7 +78,7 @@ Characteristic inequalities and the monic root bound make $S$ an algebraically c
  m(r,Df/f)&\le 10\log^+T_N(R,f)+12\log^+\frac{R}{R-r}+O_f(1),\\
  T_N(r,Df)&\le 2v T_N(r,f)+m(r,Df/f)+O_f(1).
 \end{align*}
-Apply them between $R_j(c)$ and $R_j(c')$ with $c<c'<1$. The logarithmic error is $O(\log r_j+\log H_j)=o(H_j)$. Thus $S$ is closed under $D$ (constants are handled directly). Every element algebraic over $S(x)$ has $T(R_j(c),f)=O(H_j)$ by the monic root bound. Since $x$ is transcendental over $S$, $SA$ is the base change of $A$ and remains a counterexample by base descent.
+Apply them between $R_j(c)$ and $R_j(c')$ with $c<c'<1$. The logarithmic error is $O(\log r_j+\log H_j)=o(H_j)$. Thus $S$ is closed under $D$ (constants are handled directly). Alternatively, the derivative bound for multivalued functions is unnecessary for this closure step: put $S_0=S\cap k$. The symmetric coefficient bounds for a minimal polynomial over $k$ show that $S$ is exactly the relative algebraic closure of $S_0$ in $K$. For the meromorphic functions of $S_0$, the ordinary logarithmic derivative estimate and $N(r,Df)\le 2N(r,f)+O(1)$ imply $D S_0\subset S_0$ at the same pairs of radii. If $P\in S_0[X]$ is the monic minimal polynomial of $f\in S$, then separability gives $P_X(f)\ne0$, and differentiation gives $Df=-(D_{\mathrm{coeff}}P)(f)/P_X(f)\in S$. This proves the claimed differential closure using only the ordinary derivative bound; Valiron's algebroid logarithmic derivative estimate is still essential in the final proximity argument. Every element algebraic over $S(x)$ has $T(R_j(c),f)=O(H_j)$ by the monic root bound. Since $x$ is transcendental over $S$, $SA$ is the base change of $A$ and remains a counterexample by base descent.
 
 \section{Minimal conjugate degree}
 Put $L=kS$ and let $M$ be the relative algebraic closure of $S(x)$ in $K$. Choose, among counterexamples $C/S$ in $M$, one minimizing $n=[LC:L]$. This positive integer is finite since $C$ is finitely generated and $K/L$ is algebraic. Let $X/S$ have function field $C$ and let $p_1,\ldots,p_n$ be its generic-point tuples under the distinct $L$-embeddings of $LC$ into its finite normal closure $N/L$. Write $C_i=S(p_i)$.
@@ -143,7 +148,7 @@ Here $\ord^-=\max(0,-\ord)$, and the sum can include all nonzero coefficients. T
 The term at the origin is harmless since $\log r_j=o(H_j)$. Both estimates hold for each fixed $0\le c<1$, hence $u\in S$ by definition. This contradicts joint independence and completes the proposed argument.
 
 \section*{Verification and disclosure}
-The repository contains expanded technical notes, exact finite cancellation examples and partial Lean code for arithmetic and linear algebra. The full analytic and model-theoretic proof has not been formalized. The argument was developed with AI assistance; final author attribution, independent expert review, and priority checks remain outstanding. This draft must not be represented as an independently verified solution. In particular a successful Lean run of the limited core cannot certify this theorem. No journal or preprint-server submission has been made.
+The repository contains expanded technical notes, exact finite cancellation examples and partial Lean code for arithmetic, linear algebra, real analysis, valuations and differential field algebra. The R19 core passed CI and its axiom audit; subsequent extensions are checked separately by their own CI runs. The full analytic and model-theoretic proof has not been formalized. The argument was developed with AI assistance; final author attribution, independent expert review, and priority checks remain outstanding. This draft must not be represented as an independently verified solution. In particular a successful Lean run of the limited core cannot certify this theorem. No journal or preprint-server submission has been made.
 
 \begin{thebibliography}{99}
 \bibitem{E26} A. Eremenko, \emph{A generalization of Malmquist's Theorem of 1941}, October 5, 2026, \url{https://www.math.purdue.edu/~eremenko/dvi/malm1.pdf}.
