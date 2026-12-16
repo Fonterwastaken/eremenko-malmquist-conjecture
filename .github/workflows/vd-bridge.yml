@@ -1,0 +1,53 @@
+name: ProjectVD analytic bridge (meromorphic only)
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'vd-bridge/**'
+      - '.github/workflows/vd-bridge.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  vd-bridge:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: kebekus/ProjectVD
+          ref: bf7151e8b2e7a0d878a3e3c0d9bc70c9b0e2f121
+          path: projectvd
+          persist-credentials: false
+      - name: Install Lean for pinned ProjectVD
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch compiled Mathlib and build only needed upstream modules
+        working-directory: projectvd
+        run: |
+          lean --version
+          lake exe cache get
+          lake build VD.AlgebraicDependence.GrowthField VD.LLD.LogDerivTwoRadius
+      - name: Check real sequential growth field and imported theorems
+        working-directory: projectvd
+        run: |
+          set -o pipefail
+          lake env lean ../vd-bridge/MalmquistVD.lean | tee vd-axioms.txt
+          if grep -Eq 'sorryAx|Lean.ofReduceBool' vd-axioms.txt; then exit 1; fi
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          lines = Path('vd-axioms.txt').read_text()
+          found = re.findall(r'depends on axioms: \[([^\]]*)\]', lines)
+          assert len(found) >= 6, found
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          for a in found:
+              assert set(x.strip() for x in a.split(',') if x.strip()) <= allowed, a
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vd-axioms
+          path: projectvd/vd-axioms.txt
