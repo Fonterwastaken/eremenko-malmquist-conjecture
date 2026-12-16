@@ -289,7 +289,11 @@ theorem gaussNorm_split_product {F : Type*} [Field F]
     ((roots.map (fun x => Polynomial.X - Polynomial.C x)).prod).gaussNorm v 1 =
       (roots.map (fun x => max 1 (v x))).prod := by
   induction roots with
-  | nil => simp [← Polynomial.C_1, v.map_one]
+  | nil =>
+    change (1 : Polynomial F).gaussNorm v 1 = 1
+    calc
+      _ = (Polynomial.C (1 : F)).gaussNorm v 1 := by rw [Polynomial.C_1]
+      _ = 1 := by rw [Polynomial.gaussNorm_C, v.map_one]
   | cons x xs ih =>
     simp only [List.map_cons, List.prod_cons]
     rw [Polynomial.gaussNorm_mul hv (by norm_num : (0 : ℝ) < 1),
