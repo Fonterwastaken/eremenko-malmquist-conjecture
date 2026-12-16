@@ -982,6 +982,65 @@ noncomputable def laurentEmbedding
       HahnSeries.ofPowerSeries_injective).comp
       (d.expansion_injective hsep))
 
+
+-- R79: the constructed homomorphism has the actual prescribed
+-- uniformizer and constants; this discharges the constant-compatibility
+-- hypothesis of the RR coefficient map for compatible local algebras.
+theorem tail_uniformizer : d.tail d.t = 1 := by
+  apply d.tail_unique
+  rw [d.residue_t, map_zero, zero_add, mul_one]
+
+theorem expansion_uniformizer : d.expansion d.t = PowerSeries.X := by
+  rw [d.expansion_decompose d.t, d.residue_t, map_zero, zero_add,
+    d.tail_uniformizer]
+  have h : d.expansion (1 : R) = 1 := d.expansionHom.map_one
+  rw [h, mul_one]
+
+theorem laurentEmbedding_on_ring
+    {K : Type*} [Field K] [Algebra R K] [IsFractionRing R K]
+    (hsep : ∀ a : R, (∀ n : ℕ, ∃ b : R, a = d.t^n * b) → a = 0)
+    (a : R) :
+    d.laurentEmbedding hsep (algebraMap R K a) =
+      algebraMap (PowerSeries F) (LaurentSeries F) (d.expansion a) := by
+  unfold laurentEmbedding
+  rw [IsFractionRing.lift_algebraMap]
+  rfl
+
+theorem laurentEmbedding_constant
+    {K : Type*} [Field K] [Algebra R K] [IsFractionRing R K]
+    (hsep : ∀ a : R, (∀ n : ℕ, ∃ b : R, a = d.t^n * b) → a = 0)
+    (c : F) :
+    d.laurentEmbedding hsep (algebraMap R K (d.constant c)) =
+      (HahnSeries.single 0 c : LaurentSeries F) := by
+  rw [d.laurentEmbedding_on_ring hsep, d.expansion_constant]
+  change ((PowerSeries.C F c : PowerSeries F) : LaurentSeries F) = _
+  rw [PowerSeries.coe_C]
+  rfl
+
+theorem laurentEmbedding_uniformizer
+    {K : Type*} [Field K] [Algebra R K] [IsFractionRing R K]
+    (hsep : ∀ a : R, (∀ n : ℕ, ∃ b : R, a = d.t^n * b) → a = 0) :
+    d.laurentEmbedding hsep (algebraMap R K d.t) =
+      (HahnSeries.single 1 1 : LaurentSeries F) := by
+  rw [d.laurentEmbedding_on_ring hsep, d.expansion_uniformizer]
+  exact PowerSeries.coe_X
+
+-- An element with nonzero residue maps to a series of order zero.
+-- This is the unit step of valuation compatibility, not an assumed
+-- identification of the local completion with a Laurent field.
+theorem laurentEmbedding_order_zero_of_residue_ne_zero
+    {K : Type*} [Field K] [Algebra R K] [IsFractionRing R K]
+    (hsep : ∀ a : R, (∀ n : ℕ, ∃ b : R, a = d.t^n * b) → a = 0)
+    (a : R) (ha : d.residue a ≠ 0) :
+    (d.laurentEmbedding hsep (algebraMap R K a)).order = 0 := by
+  rw [d.laurentEmbedding_on_ring hsep]
+  change ((d.expansion a : PowerSeries F) : LaurentSeries F).order = 0
+  apply series_order_eq_of_coeff
+  · rw [PowerSeries.coeff_coe]
+    simpa [expansion_coeff, digit] using ha
+  · intro j hj
+    rw [PowerSeries.coeff_coe, if_pos hj]
+
 end SplitLocalData
 
 
@@ -1118,3 +1177,9 @@ end MalmquistCore
 #print axioms MalmquistCore.splitLocalOfDVR
 #print axioms MalmquistCore.dvr_separated_by_uniformizer
 #print axioms MalmquistCore.dvrLaurentEmbedding
+
+#print axioms MalmquistCore.SplitLocalData.expansion_uniformizer
+#print axioms MalmquistCore.SplitLocalData.laurentEmbedding_on_ring
+#print axioms MalmquistCore.SplitLocalData.laurentEmbedding_constant
+#print axioms MalmquistCore.SplitLocalData.laurentEmbedding_uniformizer
+#print axioms MalmquistCore.SplitLocalData.laurentEmbedding_order_zero_of_residue_ne_zero
