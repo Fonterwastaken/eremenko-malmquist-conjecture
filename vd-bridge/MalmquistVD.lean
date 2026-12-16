@@ -637,6 +637,60 @@ theorem valuationFuchsian_isDifferentialSubfield
   exact y.property
 
 
+
+-- R86: additive logarithmic form of the genuine Gauss norm
+-- factorization. This is the finite local count, before the analytic
+-- identification with normalized Puiseux orders and Jensen weights.
+theorem rootMaxProduct_ge_one {F : Type*} [Field F]
+    (v : AbsoluteValue F ℝ) (roots : List F) :
+    1 ≤ (roots.map (fun x => max 1 (v x))).prod := by
+  induction roots with
+  | nil => simp
+  | cons x xs ih =>
+    simp only [List.map_cons, List.prod_cons]
+    calc
+      1 = 1 * 1 := by norm_num
+      _ ≤ max 1 (v x) * (xs.map (fun x => max 1 (v x))).prod :=
+        mul_le_mul (le_max_left _ _) ih (by norm_num) (by positivity)
+
+theorem log_rootMaxProduct {F : Type*} [Field F]
+    (v : AbsoluteValue F ℝ) (roots : List F) :
+    Real.log ((roots.map (fun x => max 1 (v x))).prod) =
+      (roots.map (fun x => Real.log (max 1 (v x)))).sum := by
+  induction roots with
+  | nil => simp
+  | cons x xs ih =>
+    simp only [List.map_cons, List.prod_cons, List.sum_cons]
+    have hx : 0 < max 1 (v x) := zero_lt_one.trans_le (le_max_left _ _)
+    have hxs : 0 < (xs.map (fun x => max 1 (v x))).prod :=
+      zero_lt_one.trans_le (rootMaxProduct_ge_one v xs)
+    rw [Real.log_mul hx.ne' hxs.ne', ih]
+
+theorem log_gaussNorm_split_product {F : Type*} [Field F]
+    (v : AbsoluteValue F ℝ) (hv : IsNonarchimedean v) (roots : List F) :
+    Real.log (((roots.map (fun x => Polynomial.X - Polynomial.C x)).prod).gaussNorm v 1) =
+      (roots.map (fun x => Real.log (max 1 (v x)))).sum := by
+  rw [gaussNorm_split_product v hv, log_rootMaxProduct]
+
+theorem log_coeff_le_root_log_sum {F : Type*} [Field F]
+    (v : AbsoluteValue F ℝ) (hv : IsNonarchimedean v) (roots : List F) (i : ℕ) :
+    Real.log (max 1 (v (((roots.map (fun x => Polynomial.X - Polynomial.C x)).prod).coeff i))) ≤
+      (roots.map (fun x => Real.log (max 1 (v x)))).sum := by
+  let p : Polynomial F := (roots.map (fun x => Polynomial.X - Polynomial.C x)).prod
+  have hp : 1 ≤ p.gaussNorm v 1 := by
+    change 1 ≤ ((roots.map (fun x => Polynomial.X - Polynomial.C x)).prod).gaussNorm v 1
+    rw [gaussNorm_split_product v hv]
+    exact rootMaxProduct_ge_one v roots
+  have hc : v (p.coeff i) ≤ p.gaussNorm v 1 := by
+    simpa using p.le_gaussNorm v (by norm_num : (0 : ℝ) ≤ 1) i
+  have hm : max 1 (v (p.coeff i)) ≤ p.gaussNorm v 1 := max_le hp hc
+  change Real.log (max 1 (v (p.coeff i))) ≤ _
+  calc
+    _ ≤ Real.log (p.gaussNorm v 1) :=
+      Real.log_le_log (zero_lt_one.trans_le (le_max_left _ _)) hm
+    _ = _ := log_gaussNorm_split_product v hv roots
+
+
 end
 
 end MalmquistVD
@@ -690,3 +744,8 @@ end MalmquistVD
 
 #print axioms MalmquistVD.valuationFuchsian_restrict_of_place_extension
 #print axioms MalmquistVD.valuationFuchsian_isDifferentialSubfield
+
+#print axioms MalmquistVD.rootMaxProduct_ge_one
+#print axioms MalmquistVD.log_rootMaxProduct
+#print axioms MalmquistVD.log_gaussNorm_split_product
+#print axioms MalmquistVD.log_coeff_le_root_log_sum
