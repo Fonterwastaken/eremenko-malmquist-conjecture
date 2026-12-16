@@ -512,6 +512,21 @@ theorem actualAlgebroidDerivation_extends :
   rw [algebraicExtensionDerivation_extends]
   exact congrArg (algebraMap MerField AlgebroidField) (meromorphicDerivation_rep f hf)
 
+
+-- The growth-class constant assumption in EremenkoTarget is
+-- automatic from the hypotheses on phi in the source conjecture.
+theorem admissiblePhi_one_bigO (phi : ℝ → ℝ) (hphi : AdmissiblePhi phi) :
+    (1 : ℝ → ℝ) =O[atTop] phi := by
+  have hp : 0 < phi 0 := hphi.2.2.1 0 le_rfl
+  refine IsBigO.of_bound (1 / phi 0) ?_
+  filter_upwards [eventually_ge_atTop (0 : ℝ)] with r hr
+  have hle : phi 0 ≤ phi r := hphi.2.1 hr
+  rw [Pi.one_apply, Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 1),
+    Real.norm_of_nonneg (hp.le.trans hle)]
+  calc
+    (1 : ℝ) = (1 / phi 0) * phi 0 := by field_simp
+    _ ≤ (1 / phi 0) * phi r := mul_le_mul_of_nonneg_left hle (by positivity)
+
 end
 
 end MalmquistVD
@@ -557,3 +572,5 @@ end MalmquistVD
 #print axioms MalmquistVD.algebraicExtensionDerivation
 #print axioms MalmquistVD.algebraicExtensionDerivation_extends
 #print axioms MalmquistVD.actualAlgebroidDerivation_extends
+
+#print axioms MalmquistVD.admissiblePhi_one_bigO
