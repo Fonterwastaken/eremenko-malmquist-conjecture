@@ -1,4 +1,5 @@
 import RiemannRoch.CoordinateFree.RiemannRoch
+import Mathlib.RingTheory.LaurentSeries
 
 /-!
 R47: independent pinned Riemann–Roch bridge using Guanghao Li's intrinsic
@@ -48,6 +49,65 @@ theorem actual_rr_kernel (D : FunctionField.Divisor k K) (rows : ℕ)
     simpa [Module.finrank_fin_fun] using (LinearMap.range L).finrank_le
   omega
 
+
+-- R66: Construct the actual finite coefficient map, rather than
+-- accepting an arbitrary map on the Riemann-Roch space. Each row
+-- selects a Laurent coefficient of an expansion algebra embedding.
+-- Constructing the embeddings from intrinsic places is a separate
+-- local-geometry obligation.
+def rrLaurentJetMap (D : FunctionField.Divisor k K) (rows : ℕ)
+    (expansion : Fin rows → K →ₐ[k] LaurentSeries k)
+    (exponent : Fin rows → ℤ) :
+    FunctionField.RRspace k K D →ₗ[k] (Fin rows → k) where
+  toFun f i := (expansion i (f : K)).coeff (exponent i)
+  map_add' f g := by
+    funext i
+    change (expansion i ((f : K) + (g : K))).coeff (exponent i) =
+      (expansion i (f : K)).coeff (exponent i) +
+        (expansion i (g : K)).coeff (exponent i)
+    rw [map_add, HahnSeries.coeff_add]
+  map_smul' c f := by
+    funext i
+    change ((expansion i).toLinearMap (c • (f : K))).coeff (exponent i) =
+      c • ((expansion i).toLinearMap (f : K)).coeff (exponent i)
+    rw [map_smul, HahnSeries.coeff_smul]
+
+theorem rrLaurentJetMap_kernel (D : FunctionField.Divisor k K) (rows : ℕ)
+    (expansion : Fin rows → K →ₐ[k] LaurentSeries k)
+    (exponent : Fin rows → ℤ)
+    (hD : (rows : ℤ) + 1 <
+      FunctionField.Divisor.deg k K D + 1 - (FunctionField.genus k K : ℤ)) :
+    1 < Module.finrank k (LinearMap.ker (rrLaurentJetMap k K D rows expansion exponent)) :=
+  actual_rr_kernel k K D rows hD _
+
+-- The kernel bound produces an actual nonzero rational function
+-- satisfying all the given Laurent/Taylor coefficient constraints.
+theorem exists_nonzero_rrLaurentJet (D : FunctionField.Divisor k K) (rows : ℕ)
+    (expansion : Fin rows → K →ₐ[k] LaurentSeries k)
+    (exponent : Fin rows → ℤ)
+    (hD : (rows : ℤ) + 1 <
+      FunctionField.Divisor.deg k K D + 1 - (FunctionField.genus k K : ℤ)) :
+    ∃ f : FunctionField.RRspace k K D, f ≠ 0 ∧
+      ∀ i, (expansion i (f : K)).coeff (exponent i) = 0 := by
+  let L := rrLaurentJetMap k K D rows expansion exponent
+  letI : FiniteDimensional k (FunctionField.RRspace k K D) := by
+    rw [FunctionField.RRspace_eq_chart]
+    infer_instance
+  have hdim := rrLaurentJetMap_kernel k K D rows expansion exponent hD
+  have hx : ∃ f : LinearMap.ker L, f ≠ 0 := by
+    by_contra! h
+    have hz : Module.finrank k (LinearMap.ker L) = 0 :=
+      FiniteDimensional.finrank_zero_iff_forall_zero.mpr h
+    change 1 < Module.finrank k (LinearMap.ker L) at hdim
+    omega
+  obtain ⟨f, hf⟩ := hx
+  refine ⟨f.val, ?_, ?_⟩
+  · intro hz
+    exact hf (Subtype.ext hz)
+  · intro i
+    have h := LinearMap.mem_ker.mp f.property
+    exact congrFun h i
+
 end
 end MalmquistRR
 
@@ -58,3 +118,6 @@ end MalmquistRR
 #print axioms MalmquistRR.single_place_dimension_lower
 
 #print axioms MalmquistRR.actual_rr_kernel
+
+#print axioms MalmquistRR.rrLaurentJetMap_kernel
+#print axioms MalmquistRR.exists_nonzero_rrLaurentJet
