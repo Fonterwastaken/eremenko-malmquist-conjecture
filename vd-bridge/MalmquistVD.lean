@@ -5,6 +5,8 @@ import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 import Mathlib.RingTheory.Valuation.ValuationSubring
 import Mathlib.RingTheory.AlgebraicIndependent.Basic
 import Mathlib.RingTheory.Derivation.Basic
+import Mathlib.RingTheory.Polynomial.IsIntegral
+import Mathlib.FieldTheory.Minpoly.Field
 
 /-!
 Bridge to ProjectVD, pinned independently of the older Lean core.
@@ -141,6 +143,58 @@ def EremenkoTarget : Prop :=
         H ≤ A ∧ Algebra.trdeg (phiAlgebroidField phi hphi) H = 1 ∧
         IsValuationFuchsian D H
 
+
+-- R43: the genuine algebraic closure of a relatively algebraically
+-- closed intermediate field is characterized by minimal coefficients.
+-- This is the algebraic content of Eremenko's Proposition 1.
+theorem algClosure_iff_minpoly_coeff_mem
+    {B F E : Type*} [Field B] [Field F] [Field E]
+    [Algebra B F] [Algebra F E] [Algebra B E] [IsScalarTower B F E]
+    (x : E) (hx : IsIntegral F x)
+    (hclosed : ∀ a : F, IsIntegral B a → a ∈ Set.range (algebraMap B F)) :
+    x ∈ algebraicClosure B E ↔
+      ∀ i : ℕ, (minpoly F x).coeff i ∈ Set.range (algebraMap B F) := by
+  rw [mem_algebraicClosure_iff']
+  constructor
+  · intro h i
+    apply hclosed
+    exact Polynomial.isIntegral_coeff_of_dvd (minpoly B x) (minpoly F x)
+      (minpoly.monic h) (minpoly.monic hx) (minpoly.dvd_map_of_isScalarTower B F x) i
+  · intro h
+    have hl : minpoly F x ∈ Polynomial.lifts (algebraMap B F) :=
+      (Polynomial.lifts_iff_coeff_lifts _).2 h
+    obtain ⟨p, hp, _, hmon⟩ :=
+      Polynomial.lifts_and_natDegree_eq_and_monic hl (minpoly.monic hx)
+    refine ⟨p, hmon, ?_⟩
+    change Polynomial.aeval x p = 0
+    rw [← Polynomial.aeval_map_algebraMap F x p, hp, minpoly.aeval]
+
+theorem sequentialAlgebroidField_iff_minpoly_small
+    (R : ℝ → ℕ → ℝ) (H : ℕ → ℝ)
+    (hR : ∀ c ∈ Set.Ico (0 : ℝ) 1, Tendsto (R c) atTop atTop)
+    (hH : Tendsto H atTop atTop) (x : AlgebroidField) :
+    x ∈ sequentialAlgebroidField R H hR hH ↔
+      ∀ i : ℕ, SeqSmall R H
+        (MeromorphicOn.FunctionRing.characteristic ((minpoly MerField x).coeff i)) := by
+  let B := sequentialMeromorphicField R H hR hH
+  change x ∈ algebraicClosure B AlgebroidField ↔ _
+  have hx : IsIntegral MerField x := IsAlgebraic.isIntegral (Algebra.IsAlgebraic.isAlgebraic x)
+  rw [algClosure_iff_minpoly_coeff_mem x hx]
+  · constructor
+    · intro h i
+      obtain ⟨a, ha⟩ := h i
+      have hm : (minpoly MerField x).coeff i ∈ B := by
+        rw [← ha]
+        exact a.property
+      exact hm
+    · intro h i
+      have hm : (minpoly MerField x).coeff i ∈ B := h i
+      exact ⟨⟨_, hm⟩, rfl⟩
+  · intro a ha
+    have hm : a ∈ B :=
+      sequentialMeromorphicField_relatively_closed R H hR hH a ha.isAlgebraic
+    exact ⟨⟨a, hm⟩, rfl⟩
+
 end
 
 end MalmquistVD
@@ -155,3 +209,6 @@ end MalmquistVD
 #print axioms MalmquistVD.sequentialAlgebroidField_isAlgClosure
 
 #check MalmquistVD.EremenkoTarget
+
+#print axioms MalmquistVD.algClosure_iff_minpoly_coeff_mem
+#print axioms MalmquistVD.sequentialAlgebroidField_iff_minpoly_small
