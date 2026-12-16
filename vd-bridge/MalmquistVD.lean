@@ -763,8 +763,8 @@ theorem meromorphic_characteristic_deriv_bound
   have hc := congrFun (ValueDistribution.logCounting_deriv_top hf) r
   have ht := ValueDistribution.truncatedLogCounting_le
     (f := f) (a := (⊤ : WithTop ℂ)) hr
-  have hn := ValueDistribution.proximity_nonneg (f := f)
-    (a := (⊤ : WithTop ℂ)) r
+  have hn : 0 ≤ ValueDistribution.proximity f ⊤ r :=
+    ValueDistribution.proximity_nonneg (f := f) (a := (⊤ : WithTop ℂ)) r
   simp only [Pi.add_apply] at hc
   simp only [ValueDistribution.characteristic, Pi.add_apply]
   linarith
