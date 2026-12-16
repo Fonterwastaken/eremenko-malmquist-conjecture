@@ -7,6 +7,7 @@ import Mathlib.RingTheory.AlgebraicIndependent.Basic
 import Mathlib.RingTheory.Derivation.Basic
 import Mathlib.RingTheory.Polynomial.IsIntegral
 import Mathlib.FieldTheory.Minpoly.Field
+import Mathlib.RingTheory.Polynomial.GaussNorm
 
 /-!
 Bridge to ProjectVD, pinned independently of the older Lean core.
@@ -255,6 +256,56 @@ theorem not_sequential_mem_of_coefficient
   intro hx
   exact hc ((sequentialAlgebroidField_iff_minpoly_small R H hR hH x).1 hx i)
 
+
+-- R53: the Gauss-norm factorization of a split polynomial. This
+-- is the nonarchimedean core of local root pole counting.
+-- v is a genuine multiplicative, nonarchimedean absolute value.
+theorem gaussNorm_linear_factor {F : Type*} [Field F]
+    (v : AbsoluteValue F ℝ) (x : F) :
+    (Polynomial.X - Polynomial.C x).gaussNorm v 1 = max 1 (v x) := by
+  let p : Polynomial F := Polynomial.X - Polynomial.C x
+  change p.gaussNorm v 1 = _
+  apply le_antisymm
+  · obtain ⟨i, hi⟩ := p.exists_eq_gaussNorm v 1
+    rw [hi, one_pow, mul_one]
+    by_cases h0 : i = 0
+    · subst i
+      simpa [p, Polynomial.coeff_sub, v.map_neg] using (le_max_right (1 : ℝ) (v x))
+    by_cases h1 : i = 1
+    · subst i
+      simpa [p, Polynomial.coeff_sub, v.map_one] using (le_max_left (1 : ℝ) (v x))
+    have hz : p.coeff i = 0 := by
+      simp [p, Polynomial.coeff_sub, Polynomial.coeff_X, Polynomial.coeff_C, h0, h1]
+    rw [hz, map_zero]
+    exact zero_le_one.trans (le_max_left _ _)
+  · apply max_le
+    · have h := p.le_gaussNorm v (by norm_num : (0 : ℝ) ≤ 1) 1
+      simpa [p, Polynomial.coeff_sub, v.map_one] using h
+    · have h := p.le_gaussNorm v (by norm_num : (0 : ℝ) ≤ 1) 0
+      simpa [p, Polynomial.coeff_sub, v.map_neg] using h
+
+theorem gaussNorm_split_product {F : Type*} [Field F]
+    (v : AbsoluteValue F ℝ) (hv : IsNonarchimedean v) (roots : List F) :
+    ((roots.map (fun x => Polynomial.X - Polynomial.C x)).prod).gaussNorm v 1 =
+      (roots.map (fun x => max 1 (v x))).prod := by
+  induction roots with
+  | nil => simp [← Polynomial.C_1, v.map_one]
+  | cons x xs ih =>
+    simp only [List.map_cons, List.prod_cons]
+    rw [Polynomial.gaussNorm_mul hv (by norm_num : (0 : ℝ) < 1),
+      gaussNorm_linear_factor, ih]
+
+-- Including the leading coefficient gives exactly the normalized
+-- local root-counting identity in multiplicative form.
+theorem gaussNorm_scaled_split_product {F : Type*} [Field F]
+    (v : AbsoluteValue F ℝ) (hv : IsNonarchimedean v)
+    (a : F) (roots : List F) :
+    (Polynomial.C a *
+      (roots.map (fun x => Polynomial.X - Polynomial.C x)).prod).gaussNorm v 1 =
+      v a * (roots.map (fun x => max 1 (v x))).prod := by
+  rw [Polynomial.gaussNorm_mul hv (by norm_num : (0 : ℝ) < 1),
+    Polynomial.gaussNorm_C, gaussNorm_split_product v hv]
+
 end
 
 end MalmquistVD
@@ -277,3 +328,7 @@ end MalmquistVD
 
 #print axioms MalmquistVD.phi_mem_implies_sequential_mem
 #print axioms MalmquistVD.not_sequential_mem_of_coefficient
+
+#print axioms MalmquistVD.gaussNorm_linear_factor
+#print axioms MalmquistVD.gaussNorm_split_product
+#print axioms MalmquistVD.gaussNorm_scaled_split_product
