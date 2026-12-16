@@ -1,0 +1,52 @@
+name: Riemann-Roch bridge
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'rr-bridge/**'
+      - '.github/workflows/rr-bridge.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rr-bridge:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: vaca22/riemann-roch-function-fields
+          ref: dbca5beed1da77e2ecd1eec207d0451fa57e8aa6
+          path: upstream-rr
+          persist-credentials: false
+      - name: Install pinned toolchain
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build coordinate-free Riemann-Roch
+        working-directory: upstream-rr
+        run: |
+          lean --version
+          lake exe cache get
+          lake build RiemannRoch.CoordinateFree.RiemannRoch
+      - name: Compile bridge and audit axioms
+        working-directory: upstream-rr
+        run: |
+          set -o pipefail
+          lake env lean ../rr-bridge/MalmquistRR.lean | tee rr-axioms.txt
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          s = Path('rr-axioms.txt').read_text()
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          found = re.findall(r'depends on axioms: \[([^\]]*)\]', s)
+          assert len(found) >= 5, found
+          for a in found:
+              assert set(x.strip() for x in a.split(',') if x.strip()) <= allowed, a
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rr-axioms
+          path: upstream-rr/rr-axioms.txt
