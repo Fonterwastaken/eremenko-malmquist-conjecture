@@ -10,6 +10,11 @@ on:
       - 'MalmquistCore.lean'
       - '.github/workflows/unified.yml'
   workflow_dispatch:
+    inputs:
+      require_final:
+        description: Require the exact final theorem and its transitive axiom audit
+        type: boolean
+        default: true
 permissions:
   contents: read
 jobs:
@@ -62,13 +67,13 @@ jobs:
               bodies.append('\n'.join(x for x in lines if not x.startswith('import ')))
           Path('CombinedBridges.lean').write_text('\n'.join(imports)+'\n\n'+'\n\n'.join(bodies)+'\n')
           PY
-          lake env lean CombinedBridges.lean | tee combined-axioms.txt
+          lake env lean -o CombinedBridges.olean CombinedBridges.lean | tee combined-axioms.txt
       - name: Attempt port of old arithmetic and algebra core
         working-directory: unified
         run: |
           set -o pipefail
           python port_core.py
-          lake env lean MalmquistCorePort.lean | tee core-axioms.txt
+          lake env lean -o MalmquistCorePort.olean MalmquistCorePort.lean | tee core-axioms.txt
       - name: Audit the combined theorem dependencies
         working-directory: unified
         run: |
@@ -82,6 +87,18 @@ jobs:
               for a in found:
                   assert set(x.strip() for x in a.split(',') if x.strip()) <= {'propext','Classical.choice','Quot.sound'}, a
           PY
+      - name: Exact theorem release gate (distinct from auxiliary checks)
+        working-directory: unified
+        env:
+          REQUIRE_FINAL: ${{ github.event_name == 'workflow_dispatch' && inputs.require_final }}
+        run: |
+          set -o pipefail
+          if test -f MalmquistProof.lean || test "$REQUIRE_FINAL" = true; then
+            python check_final_proof.py | tee final-axioms.txt
+          else
+            echo "NO-GO: MalmquistProof.lean missing; auxiliary verification only." | tee final-axioms.txt
+          fi
+          cat final-axioms.txt >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
