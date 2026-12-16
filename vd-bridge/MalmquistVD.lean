@@ -701,6 +701,7 @@ theorem valuationSubring_exists_extension
     {K L : Type*} [Field K] [Field L]
     (f : K →+* L) (V : ValuationSubring K) :
     ∃ W : ValuationSubring L, W.comap f = V := by
+  letI : IsLocalRing V.toSubring := inferInstanceAs (IsLocalRing V)
   let g : V.toSubring →+* L := f.comp V.toSubring.subtype
   obtain ⟨W, hW, hlocal⟩ := IsLocalRing.exists_factor_valuationRing g
   letI : IsLocalHom (g.codRestrict W.toSubring hW) := hlocal
