@@ -41,3 +41,13 @@ for filename, edits in patches.items():
         source = source.replace(before, after)
     path.write_text(source)
     print("Migrated", filename)
+
+# The common Mathlib pin is newer than the upstream project's pin.
+# Its stricter style lints are warnings, not kernel failures. Keep all
+# warnings in logs, but do not promote them to errors in this local
+# dependency checkout. The final axiom allowlist remains mandatory.
+config = root / "lakefile.toml"
+source = config.read_text()
+assert source.count("warningAsError = true") == 1
+config.write_text(source.replace("warningAsError = true", "warningAsError = false"))
+print("Local dependency: keep style warnings visible, do not treat as kernel errors")
