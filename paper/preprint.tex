@@ -10,7 +10,7 @@
 \newcommand{\ord}{\operatorname{ord}}
 \newcommand{\OO}{\mathcal O}
 \title{A proposed proof of Eremenko's generalization of Malmquist's theorem}
-\date{16 December 2026 --- R65 review draft}
+\date{16 December 2026 --- R81 review draft}
 \begin{document}
 \begin{abstract}
 We present a candidate argument for the conjecture of Eremenko dated October 5, 2026, concerning one-variable differential function fields over a growth-restricted field of algebroid functions. The argument combines descent of regular differential structures, finite-jet separation of pairwise independent conjugates, a trace cancellation on a curve, and a two-radius logarithmic derivative estimate. We give elementary replacements for the normalization theorem for derivations and the earlier model-theoretic descent and independence arguments, as well as a direct proof of the required weaker algebroid estimate. The local cancellation uses finite polar jets rather than specialization of an entire formal coordinate. This is a research draft for verification: independent review and full formal verification have not been completed.
@@ -88,6 +88,15 @@ For $\alpha=1/2$, the circle average of $|re^{i\theta}-b|^{-\alpha}$ is bounded 
 \end{proof}
 
 \section{Descent of Fuchsian fields}
+\begin{lemma}[Extension of places via local expansions]
+A nontrivial place of a one-variable function field $F/B$ over an algebraically closed field of characteristic zero extends to any finite algebraic extension, and to the scalar extension $E(F)$ for an algebraically closed extension $E/B$.
+\end{lemma}
+\begin{proof}
+At the place choose a uniformizer $t$. The residue field is $B$ and the local expansion identifies the valuation ring with the inverse image of $B[[t]]$ under the embedding $F\hookrightarrow B((t))$. For a finite algebraic extension of $F$, extend this embedding to the Puiseux algebraic closure of $B((t))$ by Newton--Puiseux and algebraic closedness; the inverse image of the nonnegative-order ring is a valuation ring restricting to the original one.
+
+For scalar extension, the coefficientwise inclusion defines a map $E\otimes_B F\to E((t))$. To see that it is injective, write any tensor as $\sum_j e_j\otimes f_j$ with the $f_j$ linearly independent over $B$. The Laurent series of the $f_j$ are linearly independent over $B$. Consequently some finite selection of coefficient rows gives a matrix of full column rank: otherwise the span of all rows would be proper and a nonzero vector annihilating the rows would give a vanishing series combination. The full-rank minor stays nonzero over $E$, so if the image of the tensor is zero then all $e_j=0$. Passing to fractions gives $E(F)\hookrightarrow E((t))$. The inverse image of $E[[t]]$ is the desired place; its restriction is the original ring by order compatibility. In either construction nontriviality follows from the positive order of $t$.
+\end{proof}
+
 \begin{lemma}
 Over any algebraically closed differential field of characteristic zero, the Fuchsian subfields of transcendence degree one in a fixed differential function field are closed under finite composita and restriction to intermediate differential function fields of transcendence degree one.
 \end{lemma}
