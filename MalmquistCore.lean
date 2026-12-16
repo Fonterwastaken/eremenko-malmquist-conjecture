@@ -510,7 +510,7 @@ theorem trace_cancellation_kernel {F V : Type*} [Field F]
     1 < Module.finrank F (LinearMap.ker L) := by
   apply cancellation_kernel_dimension
   rw [Module.finrank_fin_fun, hdim]
-  have hdiv : k/e ≤ k/2 := Nat.div_le_div_left he
+  have hdiv : k/e ≤ k/2 := Nat.div_le_div_left he (by omega)
   omega
 
 
@@ -525,7 +525,7 @@ theorem vandermonde_moments_zero {F : Type*} [Field F]
     (Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr hd)
   apply (Matrix.vecMul_injective_iff_isUnit.mpr hu)
   funext j
-  simp [Matrix.vecMul, Matrix.dotProduct, Matrix.vandermonde_apply, h j]
+  simpa [Matrix.vecMul, dotProduct, Matrix.vandermonde_apply] using h j
 
 -- A relation between actual polynomial powers of distinct linear forms
 -- has zero coefficients once the degree is large enough.
@@ -558,7 +558,7 @@ theorem trace_jet_kernel {F V : Type*} [Field F]
     1 < Module.finrank F (LinearMap.ker L) := by
   apply cancellation_kernel_dimension
   rw [Module.finrank_fin_fun, hdim]
-  have hdiv : k/e ≤ k/2 := Nat.div_le_div_left he
+  have hdiv : k/e ≤ k/2 := Nat.div_le_div_left he (by omega)
   omega
 
 end MalmquistCore
