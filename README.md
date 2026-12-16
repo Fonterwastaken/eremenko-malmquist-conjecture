@@ -1,6 +1,6 @@
 # Eremenko–Malmquist conjecture
 
-**R45 review manuscript — 16 December 2026.**
+**R48 formalization checkpoint (R45 classical manuscript) — 16 December 2026.**
 
 This repository investigates the conjecture in Alexandre Eremenko's [October 2026 note](https://www.math.purdue.edu/~eremenko/dvi/malm1.pdf). It now contains a candidate classical proof using Fuchsian descent, minimal conjugate degree, finite-jet separation of pairwise independent conjugates, cyclic trace cancellation and algebroid growth estimates. R39 eliminates the previous dependence on differential model theory. R40 gives an alternative algebraic separation argument via a finite-rank bound for additive relations.
 
@@ -49,3 +49,12 @@ The classical argument is ready to be scrutinized by specialists. Full formaliza
 - R45 replaces global analytic cover constructions by local Puiseux root valuations and finite embedding averages, with an exceptional set defined directly by finitely many small meromorphic coefficients. The new PDF run [49756911437](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49756911437) was queued at the last check.
 
 Last verified baseline remains the R36 core (25 named theorems) and the R36 bridge. Full Lean verification and independent specialist review are not complete. The R45 manuscript is a classical research candidate, not an announced or certified solution.
+
+## R46–R48 library integration
+
+- [Formal library integration note](paper/R48-formal-library-integration.md): pinned Newton–Puiseux and intrinsic Riemann–Roch source proofs, bridge statements and exact verification boundary.
+- [Puiseux bridge](puiseux-bridge/MalmquistPuiseux.lean), [run 49758414517](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49758414517): queued at last check.
+- [Riemann–Roch bridge](rr-bridge/MalmquistRR.lean), [run 49758331022](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49758331022): queued at last check.
+- [Unified local algebra run 49758501977](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49758501977): queued at last check. Both bridge sources are compiled in one file against pinned LeanPool v4.36. This is not yet a unified build with ProjectVD or the old core.
+
+The external projects have substantive proof code, but our imported proofs and new wrappers still require CI confirmation. No new verified-theorem count is claimed. The exact conjecture remains unproved in Lean; the classical argument awaits independent review. The previous no-go decision for a certified breakthrough remains unchanged.
