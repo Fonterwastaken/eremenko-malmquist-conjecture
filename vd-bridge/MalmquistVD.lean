@@ -884,6 +884,80 @@ theorem sequentialMeromorphicField_deriv_stable
     (by linarith : R c j ≠ 0)]
 
 
+
+-- R94: equip the *actual* stable intermediate field with the
+-- restricted derivation, and transfer stability to its relative
+-- algebraic closure by the separable minimal-polynomial formula.
+theorem actualAlgebroidDerivation_on_merField (a : MerField) :
+    actualAlgebroidDerivation (algebraMap MerField AlgebroidField a) =
+      algebraMap MerField AlgebroidField (meromorphicDerivation a) := by
+  letI : Differential MerField := meromorphicDifferential
+  letI : CharZero MerField := Algebra.charZero_of_charZero ℂ MerField
+  exact algebraicExtensionDerivation_extends a
+
+theorem stableMeromorphicSubfield_algClosure_deriv_stable
+    (S : IntermediateField ℂ MerField)
+    (hS : IsDifferentialSubfield meromorphicDerivation S) :
+    IsDifferentialSubfield actualAlgebroidDerivation
+      (algebraicClosure S AlgebroidField) := by
+  letI : Algebra ℤ S := Ring.toIntAlgebra S
+  let d : S →+ S :=
+    { toFun := fun a => ⟨meromorphicDerivation (a : MerField), hS _ a.property⟩
+      map_zero' := by
+        apply Subtype.ext
+        exact map_zero meromorphicDerivation
+      map_add' := by
+        intro a b
+        apply Subtype.ext
+        exact map_add meromorphicDerivation (a : MerField) (b : MerField) }
+  letI : Differential S := ⟨Derivation.mk' d.toIntLinearMap (by
+    intro a b
+    apply Subtype.ext
+    exact meromorphicDerivation.leibniz (a : MerField) (b : MerField))⟩
+  letI : Differential AlgebroidField := ⟨actualAlgebroidDerivation⟩
+  letI : DifferentialAlgebra S AlgebroidField := ⟨by
+    intro a
+    change actualAlgebroidDerivation (algebraMap MerField AlgebroidField (a : MerField)) =
+      algebraMap MerField AlgebroidField (meromorphicDerivation (a : MerField))
+    exact actualAlgebroidDerivation_on_merField a⟩
+  letI : CharZero S := Algebra.charZero_of_charZero ℂ S
+  intro x hx
+  have hi : IsIntegral S x := mem_algebraicClosure_iff'.mp hx
+  have hn : Polynomial.aeval x (Polynomial.derivative (minpoly S x)) ≠ 0 :=
+    (minpoly.irreducible hi).separable.aeval_derivative_ne_zero (minpoly.aeval S x)
+  have he := Differential.deriv_aeval_eq x (minpoly S x)
+  rw [minpoly.aeval, map_zero] at he
+  have hd : Differential.deriv x =
+      -Polynomial.aeval x (Differential.mapCoeffs (minpoly S x)) /
+        Polynomial.aeval x (Polynomial.derivative (minpoly S x)) := by
+    apply (eq_div_iff hn).2
+    linear_combination -he
+  let y : algebraicClosure S AlgebroidField := ⟨x, hx⟩
+  have hm (p : Polynomial S) :
+      Polynomial.aeval x p ∈ algebraicClosure S AlgebroidField := by
+    change Polynomial.aeval (y : AlgebroidField) p ∈ algebraicClosure S AlgebroidField
+    rw [IntermediateField.aeval_coe]
+    exact (Polynomial.aeval y p).property
+  change Differential.deriv x ∈ algebraicClosure S AlgebroidField
+  rw [hd]
+  exact div_mem (neg_mem (hm _)) (hm _)
+
+open scoped Real in
+theorem sequentialAlgebroidField_deriv_stable
+    (R : ℝ → ℕ → ℝ) (H : ℕ → ℝ)
+    (hR : ∀ c ∈ Set.Ico (0 : ℝ) 1, Tendsto (R c) atTop atTop)
+    (hH : Tendsto H atTop atTop)
+    (hord : ∀ c ∈ Set.Ico (0 : ℝ) 1, ∀ c' ∈ Set.Ico (0 : ℝ) 1,
+      c < c' → ∀ᶠ j in atTop, R c j < R c' j)
+    (hlogR : SeqSmall R H Real.log)
+    (hgap : ∀ c ∈ Set.Ico (0 : ℝ) 1, ∀ c' ∈ Set.Ico (0 : ℝ) 1,
+      c < c' → (fun j => log⁺ (R c' j - R c j)⁻¹) =o[atTop] H) :
+    IsDifferentialSubfield actualAlgebroidDerivation
+      (sequentialAlgebroidField R H hR hH) :=
+  stableMeromorphicSubfield_algClosure_deriv_stable _
+    (sequentialMeromorphicField_deriv_stable R H hR hH hord hlogR hgap)
+
+
 end
 
 end MalmquistVD
@@ -952,3 +1026,7 @@ end MalmquistVD
 #print axioms MalmquistVD.seqSmall_meromorphic_deriv
 
 #print axioms MalmquistVD.sequentialMeromorphicField_deriv_stable
+
+#print axioms MalmquistVD.actualAlgebroidDerivation_on_merField
+#print axioms MalmquistVD.stableMeromorphicSubfield_algClosure_deriv_stable
+#print axioms MalmquistVD.sequentialAlgebroidField_deriv_stable
