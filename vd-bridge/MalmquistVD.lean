@@ -178,7 +178,7 @@ theorem sequentialAlgebroidField_iff_minpoly_small
         (MeromorphicOn.FunctionRing.characteristic ((minpoly MerField x).coeff i)) := by
   let B := sequentialMeromorphicField R H hR hH
   change x ∈ algebraicClosure B AlgebroidField ↔ _
-  have hx : IsIntegral MerField x := IsAlgebraic.isIntegral (Algebra.IsAlgebraic.isAlgebraic x)
+  have hx : IsIntegral MerField x := isAlgebraic_iff_isIntegral.mp (Algebra.IsAlgebraic.isAlgebraic x)
   rw [algClosure_iff_minpoly_coeff_mem x hx]
   · constructor
     · intro h i
@@ -193,6 +193,36 @@ theorem sequentialAlgebroidField_iff_minpoly_small
   · intro a ha
     have hm : a ∈ B :=
       sequentialMeromorphicField_relatively_closed R H hR hH a ha.isAlgebraic
+    exact ⟨⟨a, hm⟩, rfl⟩
+
+
+-- Apply the same coefficient characterization to the actual base
+-- field of EremenkoTarget, not only the auxiliary sequential field.
+theorem phiAlgebroidField_iff_minpoly_bigO
+    (phi : ℝ → ℝ) (hphi : (1 : ℝ → ℝ) =O[atTop] phi)
+    (x : AlgebroidField) :
+    x ∈ phiAlgebroidField phi hphi ↔
+      ∀ i : ℕ, MeromorphicOn.FunctionRing.characteristic
+        ((minpoly MerField x).coeff i) =O[atTop] phi := by
+  let B := phiMeromorphicField phi hphi
+  change x ∈ algebraicClosure B AlgebroidField ↔ _
+  have hx : IsIntegral MerField x :=
+    isAlgebraic_iff_isIntegral.mp (Algebra.IsAlgebraic.isAlgebraic x)
+  rw [algClosure_iff_minpoly_coeff_mem x hx]
+  · constructor
+    · intro h i
+      obtain ⟨a, ha⟩ := h i
+      have hm : (minpoly MerField x).coeff i ∈ B := by
+        rw [← ha]
+        exact a.property
+      exact hm
+    · intro h i
+      have hm : (minpoly MerField x).coeff i ∈ B := h i
+      exact ⟨⟨_, hm⟩, rfl⟩
+  · intro a ha
+    have hm : a ∈ B :=
+      MeromorphicOn.FunctionRing.mem_growthField_of_isAlgebraic
+        (isGrowthClass_isBigO le_rfl hphi) ha.isAlgebraic
     exact ⟨⟨a, hm⟩, rfl⟩
 
 end
@@ -212,3 +242,5 @@ end MalmquistVD
 
 #print axioms MalmquistVD.algClosure_iff_minpoly_coeff_mem
 #print axioms MalmquistVD.sequentialAlgebroidField_iff_minpoly_small
+
+#print axioms MalmquistVD.phiAlgebroidField_iff_minpoly_bigO
