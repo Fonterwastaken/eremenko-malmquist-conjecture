@@ -423,10 +423,11 @@ theorem integral_of_minpoly_coeff_lift
     (hcoeff : ∀ i : ℕ, (minpoly F x).coeff i ∈ Set.range (algebraMap B F)) :
     IsIntegral B x := by
   have hl : minpoly F x ∈ Polynomial.lifts (algebraMap B F) :=
-    (Polynomial.lifts_iff_coeff_lifts _ _).2 hcoeff
+    (Polynomial.lifts_iff_coeff_lifts _).2 hcoeff
   obtain ⟨p, hp, _, hmon⟩ :=
     Polynomial.lifts_and_natDegree_eq_and_monic hl (minpoly.monic hx)
   refine ⟨p, hmon, ?_⟩
+  change Polynomial.aeval x p = 0
   rw [← Polynomial.aeval_map_algebraMap F x p, hp, minpoly.aeval]
 
 
