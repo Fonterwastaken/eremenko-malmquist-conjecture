@@ -1,6 +1,6 @@
 # Eremenko–Malmquist conjecture
 
-**R48 formalization checkpoint (R45 classical manuscript) — 16 December 2026.**
+**R55 formalization checkpoint (R51 classical manuscript) — 16 December 2026.**
 
 This repository investigates the conjecture in Alexandre Eremenko's [October 2026 note](https://www.math.purdue.edu/~eremenko/dvi/malm1.pdf). It now contains a candidate classical proof using Fuchsian descent, minimal conjugate degree, finite-jet separation of pairwise independent conjugates, cyclic trace cancellation and algebroid growth estimates. R39 eliminates the previous dependence on differential model theory. R40 gives an alternative algebraic separation argument via a finite-rank bound for additive relations.
 
@@ -8,7 +8,7 @@ This repository investigates the conjecture in Alexandre Eremenko's [October 202
 
 ## Current files
 
-- [Consolidated classical manuscript (R45)](paper/preprint.tex)
+- [Consolidated classical manuscript (R51)](paper/preprint.tex)
 - [R39 finite-jet trace separation](paper/R39-jet-trace-separation.md)
 - [R40 algebraic finite-rank alternative](paper/R40-algebraic-trace-rank.md)
 - [R44 triangular primitive recursion](paper/R44-primitive-recursion.md)
@@ -58,3 +58,16 @@ Last verified baseline remains the R36 core (25 named theorems) and the R36 brid
 - [Unified local algebra run 49758501977](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49758501977): queued at last check. Both bridge sources are compiled in one file against pinned LeanPool v4.36. This is not yet a unified build with ProjectVD or the old core.
 
 The external projects have substantive proof code, but our imported proofs and new wrappers still require CI confirmation. No new verified-theorem count is claimed. The exact conjecture remains unproved in Lean; the classical argument awaits independent review. The previous no-go decision for a certified breakthrough remains unchanged.
+
+## Current R55 checkpoint (supersedes earlier queued-status notes)
+
+- [R51 manuscript](paper/preprint.tex), [minimal-polynomial descent](paper/R51-minpoly-descent.md), [R55 exact verification and outstanding obligations](paper/R55-verification.md).
+- [R49 core 49774078151](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49774078151): 35 unique named theorems checked; both jobs successful.
+- [R44 VD 49756655624](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49756655624): successful; actual minimal-coefficient membership theorems.
+- [R49 combined local algebra 49774092451](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49774092451): success, 14 printed axiom reports, standard axioms only.
+- [R51 PDF 49774634969](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49774634969): success.
+- [R52 core 49774741901](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49774741901): new core still in progress at last check; regression passed.
+- [R55 VD 49775205728](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49775205728): in progress after correcting R53's Gauss-product simp loop.
+- [R54 full integration experiment 49774986492](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49774986492): in progress, no compatibility claim.
+
+The exact EremenkoTarget is still a definition with no proof. Independent review and priority verification remain outstanding. R51 is a candidate classical proof for expert review, not a certified breakthrough. No external submission has been made.
