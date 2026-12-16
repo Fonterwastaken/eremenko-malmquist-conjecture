@@ -71,9 +71,8 @@ def rrLaurentJetMap (D : FunctionField.Divisor k K) (rows : ℕ)
     funext i
     change (expansion i (c • (f : K))).coeff (exponent i) =
       c • (expansion i (f : K)).coeff (exponent i)
-    rw [Algebra.smul_def, map_mul, AlgHom.commutes]
-    change (HahnSeries.single 0 c * expansion i (f : K)).coeff (exponent i) =
-      c * (expansion i (f : K)).coeff (exponent i)
+    rw [Algebra.smul_def, map_mul, AlgHom.commutes, ← HahnSeries.C_eq_algebraMap]
+    simp only [HahnSeries.C_apply, smul_eq_mul]
     exact HahnSeries.coeff_single_zero_mul
 
 theorem rrLaurentJetMap_kernel (D : FunctionField.Divisor k K) (rows : ℕ)
