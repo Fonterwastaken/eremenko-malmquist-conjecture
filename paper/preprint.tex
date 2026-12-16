@@ -10,7 +10,7 @@
 \newcommand{\ord}{\operatorname{ord}}
 \newcommand{\OO}{\mathcal O}
 \title{A proposed proof of Eremenko's generalization of Malmquist's theorem}
-\date{16 December 2026 --- R95 review draft}
+\date{16 December 2026 --- R100 review draft}
 \begin{document}
 \begin{abstract}
 We present a candidate argument for the conjecture of Eremenko dated October 5, 2026, concerning one-variable differential function fields over a growth-restricted field of algebroid functions. The argument combines descent of regular differential structures, finite-jet separation of pairwise independent conjugates, a trace cancellation on a curve, and a two-radius logarithmic derivative estimate. We give elementary replacements for the normalization theorem for derivations and the earlier model-theoretic descent and independence arguments, as well as a direct proof of the required weaker algebroid estimate. The local cancellation uses finite polar jets rather than specialization of an entire formal coordinate. This is a research draft for verification: independent review and full formal verification have not been completed.
@@ -136,7 +136,19 @@ Over any algebraically closed differential field of characteristic zero, the Fuc
 \begin{proof}
 For restriction, extend a place of the smaller field to the larger field and intersect its stable valuation ring with the smaller field. For composita, use the following local argument, which replaces Seidenberg's general integral-closure theorem \cite{S66} in dimension one.
 
-Let $F/B$ be a curve function field, $P$ a place, and $t$ a uniformizer. If a derivation is not regular at $P$, then $Dt=t^{1-e}b(t)$, where $e\ge2$ and $b$ is a unit. On $B((t))$ the derivation is coefficient differentiation plus $Dt\,\partial_t$ (it agrees on $F$ by uniqueness of the algebraic extension from $B(t)$). For a nonzero function of order $m\ne0$, its derivative has order $m-e$, because its leading coefficient is multiplied by the nonzero integer $m$ and by $b(0)$; coefficient differentiation cannot cancel a term of strictly smaller order.
+Let $F/B$ be a curve function field, $P$ a place, $V=\OO_P$, and $t$ a uniformizer. We give an entirely finite local argument, valid also when the derivation on $B$ is nonzero. The local ring $V$ is a localization of an affine coordinate ring $B[a_1,\ldots,a_s]$ of the smooth curve. Choose $M\ge0$ so that $\ord_P(Da_i)\ge-M$ for every generator, with the convention $\ord_P(0)=+\infty$. Since $D(B)\subset B$, Leibniz and the ultrametric inequality give $\ord_P(Da)\ge-M$ throughout this coordinate ring. Localization at the elements of order zero preserves the bound by the quotient rule. Thus there is a least nonnegative integer $M$ with $\ord_P(Dy)\ge-M$ for every $y\in V$.
+
+Set $p=\max(0,-\ord_P(Dt))$, with $p=0$ if $Dt=0$. Because the residue field is $B$, every $y\in V$ is $c+tz$ with $c\in B$, $z\in V$. Hence
+\[
+ \ord_P(Dy)=\ord_P(Dc+Dt\,z+tDz)\ge-\max(p,M-1).
+\]
+If $M>p$, this contradicts minimality of $M$. Therefore $\ord_P(Dy)\ge-p$ for every $y\in V$. In particular $Dt\in V$ implies $D(V)\subset V$.
+
+If the derivation is not regular, then $p>0$, $e=p+1\ge2$, and $Dt=t^{1-e}b(t)$ with $b$ a unit. For any nonzero $f=t^m u$, where $m=\ord_P(f)\ne0$ and $u\in V^\times$, the identity
+\[
+ Df=m t^{m-1}u Dt+t^m Du
+\]
+holds for all integer $m$, including negative $m$ by the quotient rule. Its first term has order $m-e$, since the nonzero integer $m$ is a unit of $V$; its second has order at least $m-p=m-e+1$. Thus $\ord_P(Df)=m-e$. This obtains the required polar-order formula without differentiating an infinite Laurent series. The divisibility obstruction below is a classical local normalization argument; related forms occur in Posner \cite{P60} and Seidenberg \cite{S66}.
 
 Suppose a stable subring $R\subseteq\OO_P$ has fraction field $F$. If a nonzero element of $R$ has order $m\ge0$ not divisible by $e$, successive derivatives have orders $m-e,m-2e,\ldots$ until the first negative order, contradicting stability. Hence every nonzero element of $R$ has order divisible by $e$, as does every quotient. This contradicts the existence of the uniformizer of order one. Therefore the derivation must be regular at $P$.
 
@@ -211,7 +223,7 @@ Write $s=|I|\le n\le d+1$. Comparing the coefficients of $U^{d-j}V^j$, $0\le j<s
 For $n=1$, the trace of any nonconstant function is outside $S$ by genericity. Thus pairwise independence suffices for the trace construction; no model-theoretic independence theorem is needed.
 
 \section{Polar Puiseux cycles and finite-jet cancellation}
-As $C$ itself is not Fuchsian, there is a point $P\in X(S)$ with a uniformizer $t$ satisfying $Dt=t^{1-e}b(t)$, where $e\ge2$ and $b$ is regular and a unit at $P$. Otherwise the formal derivation $D_S+Dt\,\partial_t$ would preserve $S[[t]]$ and hence the local ring. The formal derivation agrees with the given one by uniqueness of the algebraic extension from $S(t)$.
+As $C$ itself is not Fuchsian, there is a point $P\in X(S)$ with a uniformizer $t$ satisfying $Dt=t^{1-e}b(t)$, where $e\ge2$ and $b$ is regular and a unit at $P$. Otherwise the finite local derivative-bound argument of the preceding section would show that every local ring is stable.
 
 Choose the $Q_i$ from Lemma~\ref{lem:jettrace} avoiding $P$ (if $n=1$, choose any $Q_1\ne P$). Put $M=\max(1,n-1)$ and choose an integer $k_0>2g-2$ with
 \[
@@ -312,6 +324,7 @@ The repository contains expanded technical notes, exact finite cancellation exam
 \bibitem{PP15} J. V. Pereira and L. Pirio, \emph{An Invitation to Web Geometry}, Springer, 2015, Chapter 2, doi:10.1007/978-3-319-14562-4.
 \bibitem{M41} J. Malmquist, Sur les fonctions \`a un nombre fini de branches satisfaisant \`a une \'equation diff\'erentielle du premier ordre, Acta Math. 74 (1941), 175--196. doi:10.1007/BF02392253. (Full text not obtained for the present review.)
 \bibitem{V31} G. Valiron, Sur la d\'eriv\'ee des fonctions alg\'ebro\"ides, Bull. Soc. Math. France 59 (1931), 17--39, especially (20)--(21).
+\bibitem{P60} E. C. Posner, Integral closure of differential rings, Pacific J. Math. 10 (1960), 1393--1396.
 \bibitem{S66} A. Seidenberg, Derivations and integral closure, Pacific J. Math. 16 (1966), 167--173.
 \end{thebibliography}
 \end{document}
