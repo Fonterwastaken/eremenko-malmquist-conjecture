@@ -3,11 +3,13 @@
 
 A successful auxiliary CI is not evidence that the final theorem exists.
 The candidate must supply MalmquistProof.lean containing or importing the
-definition MalmquistVD.EremenkoTarget and the theorem EremenkoProof.final.
-This script appends an exact typed witness, runs the Lean kernel, and checks
+theorem EremenkoProof.final, importing the canonical CombinedBridges module.
+This script compiles it, then independently imports the canonical target and
+proof and checks an exact typed witness. It runs the Lean kernel and checks
 the transitive axiom report for that witness. No missing theorem is replaced
 by an assumption. Currently the required final source is absent.
 """
+import os
 import pathlib
 import re
 import subprocess
@@ -20,17 +22,34 @@ if not proof.is_file():
     sys.exit("NO-GO: actual final proof source MalmquistProof.lean is missing")
 
 suffix = """
+import CombinedBridges
+import MalmquistProof
+
 theorem _root_.MalmquistReleaseGate :
     MalmquistVD.EremenkoTarget := EremenkoProof.final
 
 #print axioms MalmquistReleaseGate
 """
+for module in ("CombinedBridges", "MalmquistCorePort"):
+    if not (root / f"{module}.olean").is_file():
+        sys.exit(f"NO-GO: missing compiled canonical dependency {module}.olean")
+
+env = os.environ.copy()
+env["LEAN_PATH"] = str(root) + (os.pathsep + env["LEAN_PATH"] if env.get("LEAN_PATH") else "")
+build = subprocess.run(
+    ["lake", "env", "lean", "-o", "MalmquistProof.olean", str(proof)],
+    cwd=root, env=env, text=True, stdout=subprocess.PIPE,
+    stderr=subprocess.STDOUT
+)
+print(build.stdout)
+if build.returncode:
+    sys.exit("NO-GO: final proof module did not compile")
 with tempfile.TemporaryDirectory(dir=root, prefix="release-check-") as directory:
     path = pathlib.Path(directory) / "FinalAudit.lean"
-    path.write_text(proof.read_text() + "\n" + suffix)
+    path.write_text(suffix)
     result = subprocess.run(
         ["lake", "env", "lean", str(path)],
-        cwd=root, text=True, stdout=subprocess.PIPE,
+        cwd=root, env=env, text=True, stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT
     )
     print(result.stdout)
