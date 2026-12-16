@@ -102,6 +102,79 @@ theorem symmetric_space_lower_bound (d n : ℕ) (hd : 1 ≤ d) :
   simpa only [he, Nat.cast_pow] using
     (Nat.pow_le_choose (α := ℝ) n (d + n - 1))
 
+
+-- The good-radius lemma used in the sequential small-field construction.
+-- Unlike the earlier arithmetic certificates, this uses the actual
+-- compactness theorem for a continuous real function.
+theorem good_radius (T : ℝ → ℝ) (hT : Continuous T) (s : ℝ)
+    (hpos : ∀ t ≥ s, 0 < T t) :
+    ∃ r ∈ Set.Icc s (s + 2 / T s),
+      T (r + 1 / T r) ≤ 2 * T r := by
+  let b := s + 2 / T s
+  have hspos := hpos s le_rfl
+  have hsb : s ≤ b := by
+    dsimp [b]
+    linarith [div_pos (by norm_num : (0 : ℝ) < 2) hspos]
+  have hne : (Set.Icc s b).Nonempty := ⟨s, le_rfl, hsb⟩
+  have hc : Continuous (fun t : ℝ => T t * (b - t)) :=
+    hT.mul (continuous_const.sub continuous_id)
+  obtain ⟨r, hr, hm⟩ := isCompact_Icc.exists_isMaxOn hne hc.continuousOn
+  have hmax := isMaxOn_iff.mp hm
+  have hss : s ∈ Set.Icc s b := ⟨le_rfl, hsb⟩
+  have hstart : T s * (b - s) = 2 := by
+    dsimp [b]
+    field_simp [ne_of_gt hspos]
+    <;> ring
+  have hp : 2 ≤ T r * (b - r) := by
+    rw [← hstart]
+    exact hmax s hss
+  have hrpos := hpos r hr.1
+  let delta := 1 / T r
+  have hdelta : 0 < delta := by
+    dsimp [delta]
+    exact div_pos zero_lt_one hrpos
+  have hdeltaeq : T r * delta = 1 := by
+    dsimp [delta]
+    field_simp [ne_of_gt hrpos]
+  have hdelta2 : delta + delta ≤ b - r := by
+    apply (mul_le_mul_left hrpos).mp
+    calc
+      T r * (delta + delta) = 2 := by rw [mul_add, hdeltaeq]; norm_num
+      _ ≤ T r * (b - r) := hp
+  have hmem : r + delta ∈ Set.Icc s b :=
+    ⟨by linarith [hr.1], by linarith⟩
+  have hhalf : 0 < b - (r + delta) := by linarith
+  have hscale : b - r ≤ 2 * (b - (r + delta)) := by linarith
+  have hbound :
+      T (r + delta) * (b - (r + delta)) ≤
+        (2 * T r) * (b - (r + delta)) := by
+    calc
+      _ ≤ T r * (b - r) := hmax (r + delta) hmem
+      _ ≤ _ := by
+        calc
+          T r * (b - r) ≤ T r * (2 * (b - (r + delta))) :=
+            mul_le_mul_of_nonneg_left hscale hrpos.le
+          _ = _ := by ring
+  exact ⟨r, hr, (mul_le_mul_right hhalf).mp hbound⟩
+
+-- A nontrivial cyclic character forces its invariant coefficient to vanish.
+-- The analytic identification of Laurent coefficients is separate.
+theorem invariant_coefficient_zero {F : Type*} [Field F]
+    (a zetaPower : F) (hinv : a * zetaPower = a)
+    (hneq : zetaPower ≠ 1) : a = 0 := by
+  by_contra ha
+  apply hneq
+  apply mul_left_cancel₀ ha
+  simpa using hinv
+
+-- A whole family of such coefficients, with no restriction on its size.
+theorem invariant_family_support {F I : Type*} [Field F]
+    (a char : I → F) (hinv : ∀ i, a i * char i = a i) :
+    ∀ i, a i ≠ 0 → char i = 1 := by
+  intro i hi
+  by_contra hn
+  exact hi (invariant_coefficient_zero (a i) (char i) (hinv i) hn)
+
 end MalmquistCore
 
 #print axioms MalmquistCore.monic_pole_bound
@@ -113,3 +186,7 @@ end MalmquistCore
 #print axioms MalmquistCore.reduced_dimension_gap
 
 #print axioms MalmquistCore.symmetric_space_lower_bound
+
+#print axioms MalmquistCore.good_radius
+#print axioms MalmquistCore.invariant_coefficient_zero
+#print axioms MalmquistCore.invariant_family_support
