@@ -382,6 +382,53 @@ theorem no_polar_laurent_subring {F : Type*} [Field F] [CharZero F]
     exact hnd (hz.symm ▸ dvd_zero e)
   exact polar_laurent_order D a f e (by omega) ha haord hf0 hm
 
+
+-- R34: algebraic part of the small differential field construction.
+-- The field is the genuine relative algebraic closure, not an abstract
+-- predicate assumed to be stable.
+theorem algebraic_derivative_formula
+    {B E : Type*} [Field B] [Field E] [CharZero B]
+    [Differential B] [Differential E] [Algebra B E]
+    [DifferentialAlgebra B E] (x : E) (hx : IsIntegral B x) :
+    Differential.deriv x =
+      -Polynomial.aeval x (Differential.mapCoeffs (minpoly B x)) /
+        Polynomial.aeval x (Polynomial.derivative (minpoly B x)) := by
+  have hn : Polynomial.aeval x (Polynomial.derivative (minpoly B x)) ≠ 0 :=
+    (minpoly.irreducible hx).separable.aeval_derivative_ne_zero (minpoly.aeval B x)
+  have he := Differential.deriv_aeval_eq x (minpoly B x)
+  rw [minpoly.aeval, map_zero] at he
+  apply (eq_div_iff hn).2
+  linear_combination -he
+
+theorem relative_algClosure_deriv_stable
+    {B E : Type*} [Field B] [Field E] [CharZero B]
+    [Differential B] [Differential E] [Algebra B E]
+    [DifferentialAlgebra B E] (x : E)
+    (hx : x ∈ algebraicClosure B E) :
+    Differential.deriv x ∈ algebraicClosure B E := by
+  let y : algebraicClosure B E := ⟨x, hx⟩
+  have hm (p : Polynomial B) : Polynomial.aeval x p ∈ algebraicClosure B E := by
+    change Polynomial.aeval (y : E) p ∈ algebraicClosure B E
+    rw [IntermediateField.aeval_coe]
+    exact (Polynomial.aeval y p).property
+  rw [algebraic_derivative_formula x (mem_algebraicClosure_iff'.mp hx)]
+  exact div_mem (neg_mem (hm _)) (hm _)
+
+-- If all minimal-polynomial coefficients lift to a smaller field, the
+-- algebraic element itself is algebraic over that field.
+theorem integral_of_minpoly_coeff_lift
+    {B F E : Type*} [Field B] [Field F] [Field E]
+    [Algebra B F] [Algebra F E] [Algebra B E] [IsScalarTower B F E]
+    (x : E) (hx : IsIntegral F x)
+    (hcoeff : ∀ i : ℕ, (minpoly F x).coeff i ∈ Set.range (algebraMap B F)) :
+    IsIntegral B x := by
+  have hl : minpoly F x ∈ Polynomial.lifts (algebraMap B F) :=
+    (Polynomial.lifts_iff_coeff_lifts _ _).2 hcoeff
+  obtain ⟨p, hp, _, hmon⟩ :=
+    Polynomial.lifts_and_natDegree_eq_and_monic hl (minpoly.monic hx)
+  refine ⟨p, hmon, ?_⟩
+  rw [← Polynomial.aeval_map_algebraMap F x p, hp, minpoly.aeval]
+
 end MalmquistCore
 
 #print axioms MalmquistCore.monic_pole_bound
@@ -410,3 +457,7 @@ end MalmquistCore
 #print axioms MalmquistCore.laurent_derivative_order
 #print axioms MalmquistCore.polar_laurent_order
 #print axioms MalmquistCore.no_polar_laurent_subring
+
+#print axioms MalmquistCore.algebraic_derivative_formula
+#print axioms MalmquistCore.relative_algClosure_deriv_stable
+#print axioms MalmquistCore.integral_of_minpoly_coeff_lift
