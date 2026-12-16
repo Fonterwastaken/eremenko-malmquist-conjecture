@@ -1,5 +1,5 @@
 import Puiseux.AlgClosed
-import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 R46: independently pinned Puiseux bridge. It imports the actual Newton–Puiseux
