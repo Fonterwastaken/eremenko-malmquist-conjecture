@@ -83,6 +83,62 @@ theorem exists_actual_place_rr_jet
     (fun i => e (place i)) (fun i => hc (place i)) exponent hD
 
 
+
+-- R99. Multiplicative valuation form of the finite-type derivative
+-- bound. If a family of integral generators has uniformly bounded
+-- derivatives, every element of their generated ring has that bound.
+theorem derivative_bound_subring_closure
+    {E G : Type*} [Field E] [LinearOrderedCommGroupWithZero G]
+    (v : Valuation E G) (D : Derivation ℤ E E) (s : Set E) (C : G)
+    (hC : 1 ≤ C) (hreg : ∀ x ∈ s, v x ≤ 1)
+    (hder : ∀ x ∈ s, v (D x) ≤ C) :
+    ∀ x ∈ Subring.closure s, v x ≤ 1 ∧ v (D x) ≤ C := by
+  intro x hx
+  induction hx using Subring.closure_induction with
+  | mem x hx => exact ⟨hreg x hx, hder x hx⟩
+  | zero => simp [show 0 ≤ C from zero_le_one.trans hC]
+  | one => simp [Derivation.map_one_eq_zero, show 0 ≤ C from zero_le_one.trans hC]
+  | add x y hx hy ihx ihy =>
+    exact ⟨v.map_add_le ihx.1 ihy.1, by
+      rw [map_add]
+      exact v.map_add_le ihx.2 ihy.2⟩
+  | neg x hx ih =>
+    simpa only [map_neg, v.map_neg] using ih
+  | mul x y hx hy ihx ihy =>
+    constructor
+    · rw [v.map_mul]
+      calc
+        _ ≤ 1 * 1 := mul_le_mul ihx.1 ihy.1 zero_le zero_le
+        _ = 1 := one_mul _
+    · rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul]
+      apply v.map_add_le
+      · rw [v.map_mul]
+        calc
+          _ ≤ 1 * C := mul_le_mul ihx.1 ihy.2 zero_le zero_le
+          _ = C := one_mul _
+      · rw [v.map_mul]
+        calc
+          _ ≤ 1 * C := mul_le_mul ihy.1 ihx.2 zero_le zero_le
+          _ = C := one_mul _
+
+-- The bound is preserved under localization at units of the valuation.
+theorem derivative_bound_div_unit
+    {E G : Type*} [Field E] [LinearOrderedCommGroupWithZero G]
+    (v : Valuation E G) (D : Derivation ℤ E E) (C : G)
+    (a b : E) (ha : v a ≤ 1) (hb : v b = 1)
+    (hDa : v (D a) ≤ C) (hDb : v (D b) ≤ C) :
+    v (D (a / b)) ≤ C := by
+  rw [Derivation.leibniz_div, smul_eq_mul, smul_eq_mul, smul_eq_mul,
+    v.map_mul, map_pow, map_inv₀, hb, inv_one, one_pow, one_mul]
+  apply v.map_sub_le
+  · rw [v.map_mul, hb, one_mul]
+    exact hDa
+  · rw [v.map_mul]
+    calc
+      _ ≤ 1 * C := mul_le_mul ha hDb zero_le zero_le
+      _ = C := one_mul _
+
+
 end
 end MalmquistGeometry
 
@@ -90,3 +146,6 @@ end MalmquistGeometry
 #print axioms MalmquistGeometry.exists_placeLaurentEmbedding
 
 #print axioms MalmquistGeometry.exists_actual_place_rr_jet
+
+#print axioms MalmquistGeometry.derivative_bound_subring_closure
+#print axioms MalmquistGeometry.derivative_bound_div_unit
