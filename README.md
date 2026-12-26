@@ -143,3 +143,7 @@ The full conjecture has not been proved in Lean. No first-priority or verified-b
 - R98–R103 add actual intrinsic place embeddings, coherent RR jets, finite local derivative-bound lemmas and the stable local subring generating the Fuchsian compositum. The first R98 geometry build failed at an explicit coercion, corrected in R102. The latest geometry build [49907470491](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49907470491) remains to be verified.
 - [R100 manuscript](https://github.com/Fonterwastaken/eremenko-malmquist-conjecture/actions/runs/49906888027) PDF compiled; it replaces infinite Laurent differentiation with a finite local derivative bound. [Detailed R103 checkpoint](paper/R103-geometric-integration-checkpoint.md).
 - The exact final proof source, source-equivalence audit, independent review and publication remain open. No certified breakthrough is asserted.
+
+## Licensing
+
+Original project software and verification code: [Apache-2.0](LICENSE). Original project-authored research text, diagrams, and documentation for which the project controls rights: [CC BY 4.0](CONTENT-LICENSE.md). Third-party works and imported material retain their own licenses and attribution; see [NOTICE](NOTICE). Licensing is not independent validation or a publication-status change.
